@@ -1,0 +1,587 @@
+{
+ "holes": [
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    6.091,
+    183.909,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    4.83,
+    182.64,
+    21.0
+   ],
+   "bbmax": [
+    7.36,
+    185.17,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    77.5,
+    184.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    76.24,
+    182.74,
+    21.0
+   ],
+   "bbmax": [
+    78.76,
+    185.26,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses (2)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    90.112,
+    141.945,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    88.85,
+    140.68,
+    21.0
+   ],
+   "bbmax": [
+    91.38,
+    143.21,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 UNO standoffs (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    16.18,
+    176.15,
+    13.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    14.92,
+    174.89,
+    5.0
+   ],
+   "bbmax": [
+    17.44,
+    177.41,
+    13.0
+   ],
+   "full": false,
+   "thread_len": 6.000000000000001
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 UNO standoffs (2)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    68.25,
+    171.07,
+    13.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    66.99,
+    169.81,
+    5.0
+   ],
+   "bbmax": [
+    69.51,
+    172.33,
+    13.0
+   ],
+   "full": false,
+   "thread_len": 6.000000000000001
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 UNO standoffs (3)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    68.25,
+    143.13,
+    13.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    66.99,
+    141.87,
+    5.0
+   ],
+   "bbmax": [
+    69.51,
+    144.39,
+    13.0
+   ],
+   "full": false,
+   "thread_len": 6.000000000000001
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 chin bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    8.0,
+    -2.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    6.74,
+    -3.26,
+    21.0
+   ],
+   "bbmax": [
+    9.26,
+    -0.74,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 chin bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    75.1,
+    -2.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    73.84,
+    -3.26,
+    21.0
+   ],
+   "bbmax": [
+    76.36,
+    -0.74,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    52.54,
+    117.86,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    51.28,
+    116.6,
+    2.0
+   ],
+   "bbmax": [
+    53.8,
+    119.12,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    72.86,
+    97.54,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    71.6,
+    96.28,
+    2.0
+   ],
+   "bbmax": [
+    74.12,
+    98.8,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses (2)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    52.54,
+    97.54,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    51.28,
+    96.28,
+    2.0
+   ],
+   "bbmax": [
+    53.8,
+    98.8,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses (3)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    72.86,
+    117.86,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    71.6,
+    116.6,
+    2.0
+   ],
+   "bbmax": [
+    74.12,
+    119.12,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M3x0.5",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    110.3,
+    167.0,
+    2.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    109.04,
+    165.74,
+    2.0
+   ],
+   "bbmax": [
+    111.56,
+    168.26,
+    6.0
+   ],
+   "full": false,
+   "thread_len": 3.5000000000000004
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M3x0.5 (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    110.3,
+    177.0,
+    2.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    109.04,
+    175.74,
+    2.0
+   ],
+   "bbmax": [
+    111.56,
+    178.26,
+    6.0
+   ],
+   "full": false,
+   "thread_len": 3.5000000000000004
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    113.1,
+    147.19,
+    6.11
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    113.1,
+    146.38,
+    5.3
+   ],
+   "bbmax": [
+    116.1,
+    148.0,
+    6.92
+   ],
+   "full": true,
+   "thread_len": null
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (1)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    113.1,
+    147.19,
+    23.89
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    113.1,
+    146.38,
+    23.08
+   ],
+   "bbmax": [
+    116.1,
+    148.0,
+    24.7
+   ],
+   "full": true,
+   "thread_len": null
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (2)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    182.5,
+    5.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    181.69,
+    4.19
+   ],
+   "bbmax": [
+    112.1,
+    183.31,
+    5.81
+   ],
+   "full": false,
+   "thread_len": 5.0
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (3)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    161.5,
+    25.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    160.69,
+    24.19
+   ],
+   "bbmax": [
+    112.1,
+    162.31,
+    25.81
+   ],
+   "full": false,
+   "thread_len": 5.0
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (4)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    161.5,
+    5.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    160.69,
+    4.19
+   ],
+   "bbmax": [
+    112.1,
+    162.31,
+    5.81
+   ],
+   "full": false,
+   "thread_len": 5.0
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (5)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    182.5,
+    25.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    181.69,
+    24.19
+   ],
+   "bbmax": [
+    112.1,
+    183.31,
+    25.81
+   ],
+   "full": false,
+   "thread_len": 5.0
+  }
+ ],
+ "shell_outline": [],
+ "lid_csk": [],
+ "error": "string>\", line 63, in run\n  File \"C:\\Users/matth/AppData/Local/Autodesk/webdeploy/production/dad436f0fa7ae4c40cb28318de703cf712be1dc7/Api/Python/packages\\adsk\\core.py\", line 11372, in getPointsAtParameters\n    return _core.CurveEvaluator3D_getPointsAtParameters(self, parameters)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nRuntimeError: 3 : invalid argument parameters\n"
+}

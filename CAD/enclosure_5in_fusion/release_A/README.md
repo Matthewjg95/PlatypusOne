@@ -32,6 +32,26 @@ paste this into the notes:
   2.0 mm pitch, 0.45 mm deep.
 - Finish: bead blast + anodize (or as quoted).
 
+## `drawings/`: technical drawings for the quote form
+
+| Upload with | Drawing (PDF, under 5 MB) |
+|---|---|
+| shell STEP | `drawings/PlatypusOne_A_shell_threads.pdf`: 12 tapped holes H1–H12 |
+| sled STEP | `drawings/PlatypusOne_A_sled_threads.pdf`: 8 tapped holes S1–S8 |
+| lid STEP | `drawings/PlatypusOne_A_lid_holes.pdf`: no threads, 5 countersinks |
+
+PCBWay "Technical drawing" dialog:
+
+- **Threads and tapped holes:** Yes for the shell and sled; No for the lid.
+- **Tolerance:** ISO 2768-m (medium). Nothing here needs fine; the panel
+  bay has 1 mm per side.
+
+Each table gives the thread (M3x0.5-6H / M2x0.4-6H), tap drill Ø × depth,
+full-thread depth, the face the hole starts on, the tap direction, and the
+X/Y(/Z) position from a stated datum. The drawings are regenerated from
+`drawings/holes.json` (read from the Fusion thread features) with
+`python drawings/make_drawings.py` (needs PyMuPDF).
+
 ## `stl_print/`: for printing
 
 | File | Notes |
