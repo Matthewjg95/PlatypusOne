@@ -71,16 +71,23 @@ def table(x, y, cols, rows, widths, size=2.6, rowh=5.2, head_fill="#e8e8e8"):
     return out, y + rowh * (len(rows) + 1)
 
 
-def title_block(w, h, part, material, sheet, scale):
+def title_block(w, h, part, material, scale):
     x0, y0 = w - 155, h - 37
     out = [f'<rect x="{x0}" y="{y0}" width="150" height="32" fill="none" stroke="black" stroke-width="0.4"/>',
            line(x0, y0 + 10, x0 + 150, y0 + 10, 0.3), line(x0, y0 + 21, x0 + 150, y0 + 21, 0.3), line(x0 + 75, y0 + 10, x0 + 75, y0 + 32, 0.3)]
     out += [text(x0 + 3, y0 + 7, f"PlatypusOne 5\" enclosure (option A): {part}", 3.6, weight="bold"),
-            text(x0 + 3, y0 + 15, f"Material: {material}", 2.8), text(x0 + 3, y0 + 19, "Finish: bead blast + anodize (or as quoted)", 2.6),
+            text(x0 + 3, y0 + 15, f"Material: {material}", 2.8), text(x0 + 3, y0 + 19, "Finish: as machined, no coating. Deburr all edges.", 2.6),
             text(x0 + 78, y0 + 15, f"Units: mm   Scale: {scale}", 2.8), text(x0 + 78, y0 + 19, "Projection: views as labelled", 2.6),
             text(x0 + 3, y0 + 26, "General tolerance: ISO 2768-m (medium)", 2.8), text(x0 + 3, y0 + 30, "Master geometry: the STEP file", 2.6),
-            text(x0 + 78, y0 + 26, f"Sheet {sheet}   Date {DATE}", 2.8), text(x0 + 78, y0 + 30, "Project: PlatypusOne", 2.6)]
+            text(x0 + 78, y0 + 26, f"Date {DATE}", 2.8), text(x0 + 78, y0 + 30, "Project: PlatypusOne", 2.6)]
     return out
+
+
+def datum_corner(dx, dy):
+    """Thin extension lines from the left and front faces to their virtual sharp corner (the datum)."""
+    return [line(dx, dy - 9, dx, dy, 0.15), line(dx, dy, dx + 9, dy, 0.15),
+            f'<circle cx="{dx:.2f}" cy="{dy:.2f}" r="0.7" fill="black"/>',
+            text(dx - 9, dy + 9.5, "DATUM X0,Y0 (virtual corner)", 2.4)]
 
 
 def save(svg, name):
@@ -95,7 +102,7 @@ def save(svg, name):
 
 # --------------------------------------------------------------------------------------------
 # SHELL (top view, 1:1). Datum: X0 = left outer face (model x 0), Y0 = front outer face (model y -8),
-# Z0 = bottom face. Plan view seen from above (+Z toward the viewer).
+# Z0 = bottom face. The front-left corner is R4.5, so (X0, Y0) is the virtual sharp corner. Plan view seen from above (+Z toward the viewer).
 # --------------------------------------------------------------------------------------------
 W, Hh = 420, 297
 s = svg_open(W, Hh)
@@ -124,7 +131,7 @@ s.append(text(OX + 59, OY - 205, "VIEW A: TOP (looking down on the open side, -Z
 dx, dy = P(0, -8)
 s.append(line(dx, dy + 6, dx + 14, dy + 6, 0.35)); s.append(text(dx + 15, dy + 7, "+X", 2.8))
 s.append(line(dx - 6, dy, dx - 6, dy - 14, 0.35)); s.append(text(dx - 8, dy - 15.5, "+Y", 2.8))
-s.append(text(dx - 9, dy + 9.5, "DATUM 0,0", 2.4))
+s += datum_corner(dx, dy)
 # overall dims
 x1, y1 = P(0, -8); x2, _ = P(118.1, -8)
 s.append(line(x1, y1 + 14, x2, y1 + 14, 0.2)); s.append(text((x1 + x2) / 2, y1 + 13, "118.1", 2.8, "middle"))
@@ -164,31 +171,35 @@ tb, yy = table(TX, 26, ["Hole", "Thread", "Tap drill Ø x depth", "Thread depth"
 s += tb
 notes = [
     "NOTES",
-    "1. All 12 tapped holes are blind, ISO metric coarse M3x0.5, tolerance class 6H. Tap from the open (top) side.",
-    "2. Hole depth is measured from the face the hole starts on (column 'Starts at face'). Z is measured up from the",
-    "   bottom face of the shell. Drill depth = depth to the drill shoulder (full diameter).",
-    "3. H9 to H12 (IMU bosses): drill shoulder at the floor top (Z 2). A standard 118° point (+0.75) is fine;",
+    "1. Datum: X0 = left outer face, Y0 = front outer face, Z0 = bottom face. The front-left corner is R4.5, so",
+    "   X0,Y0 is the virtual sharp corner where the two faces would meet. Hole X/Y in the table are from this point.",
+    "2. All 12 tapped holes are blind, ISO metric coarse M3x0.5, tolerance class 6H. Tap from the open (top) side.",
+    "3. Hole depth is measured from the face the hole starts on (column 'Starts at face'), which is given as its",
+    "   height above Z0. Drill depth = depth to the drill shoulder (full diameter); the drill point is extra.",
+    "4. H9 to H12 (IMU bosses): drill shoulder at the floor top (Z 2). A standard 118° point (+0.75) is fine;",
     "   >= 0.8 mm of floor still remains, even under a knurl groove. Do NOT drill through the floor.",
-    "4. H1 to H5 tap into wall pillars / bosses that rise to the rim (Z 33). H6 to H8 tap into Ø6 posts (top at Z 13).",
-    "5. Internal vertical corners R3 unless shown otherwise (R2 at the two screen-bay front corners and two",
-    "   boss junctions). Floor-to-wall inside radius R2.",
-    "6. Palm knurl on the bottom face: 90° V-grooves at ±45°, 2.0 mm pitch, 0.45 mm deep, modelled in the STEP.",
-    "7. Floor slots (3x 4 x 62 obround) and side windows are through features: see STEP.",
-    "8. Break all sharp edges 0.2 max unless modelled. Hole positions per ISO 2768-m; threads per 6H.",
+    "5. H1 to H5 tap into wall pillars / bosses that rise to the rim (Z 33). H6 to H8 tap into Ø6 posts (top at Z 13).",
+    "6. Internal vertical corners R3 unless modelled smaller: R2 at the two screen-bay front corners and where the",
+    "   Ø9 pillars meet the wall. Floor-to-wall inside radius R2. Radii as modelled in the STEP.",
+    "7. Palm knurl on the bottom face: 90° V-grooves at ±45°, 2.0 mm pitch, 0.45 mm deep, modelled in the STEP.",
+    "8. Through features, see STEP: 3x floor slots (4 x 62 obround), the sensor windows in the right-hand face,",
+    "   and the USB-C opening for the UNO Q.",
+    "9. As machined, no coating. Deburr; break sharp edges 0.2 max unless modelled.",
+    "10. Hole positions per ISO 2768-m; threads per 6H.",
 ]
 for k, n in enumerate(notes):
     s.append(text(TX, yy + 10 + k * 5.0, n, 3.0 if k == 0 else 2.6, weight="bold" if k == 0 else "normal"))
-s += title_block(W, Hh, "SHELL", "Aluminium 6061-T6", "1 of 3", "1:1")
+s += title_block(W, Hh, "SHELL", "Aluminium 6061-T6", "1:1")
 save(s, "PlatypusOne_A_shell_threads")
 
 # --------------------------------------------------------------------------------------------
 # SLED. Local datum: X0 = camera mounting face (model x 106.1), Y0 = plate end on the ToF side
-# (model y 145.2), Z0 = bottom (model z 2.0). Views at 3:1.
+# (model y 145.2), Z0 = bottom face of the foot (model z 2.0). Views at 3:1.
 # --------------------------------------------------------------------------------------------
 S = 3.0
 X0m, Y0m, Z0m = 106.1, 145.2, 2.0
 s = svg_open(W, Hh)
-# View B: camera mounting face, seen from the camera side (viewer at -X looking +X): +Y points LEFT, +Z up.
+# View A: camera mounting face, seen from the camera side (viewer at -X looking +X): +Y points LEFT, +Z up.
 BX, BY = 40 + 39.6 * S, 125.0        # svg of local (Y0, Z0)
 def PB(y, z):
     return BX - (y - Y0m) * S, BY - (z - Z0m) * S
@@ -206,11 +217,12 @@ for (y, z, r) in [(161.5, 25.0, 2.3), (182.5, 25.0, 2.3)]:                    # 
     px, py = PB(y, z); s.append(circle(px, py, r * S, w=0.35, fill="#e2e2e2"))
 for (y, z) in [(147.19, 6.11), (147.19, 23.89)]:                               # ToF bosses (faces at X 7)
     px, py = PB(y, z); s.append(circle(px, py, 1.95 * S, w=0.3, fill="#ececec"))
-s.append(text(BX - 19.8 * S, BY - 29.5 * S, "VIEW B: CAMERA MOUNTING FACE (from the camera side, looking +X)", 3.4, "middle", "bold"))
+s.append(text(BX - 19.8 * S, BY - 29.5 * S, "VIEW A: CAMERA MOUNTING FACE (from the camera side, looking +X)", 3.4, "middle", "bold"))
 s.append(line(BX + 4, BY, BX + 4, BY - 14, 0.35)); s.append(text(BX + 5.5, BY - 14, "+Z", 2.8))
 s.append(line(BX, BY + 6, BX - 14, BY + 6, 0.35)); s.append(text(BX - 20, BY + 7, "+Y", 2.8))
-s.append(text(BX + 2, BY + 10, "datum Y0,Z0", 2.4))
-# View C: bottom, seen from below (viewer at -Z looking +Z): +Y LEFT (aligned with view B), +X DOWN.
+s.append(f'<circle cx="{BX:.2f}" cy="{BY:.2f}" r="0.7" fill="black"/>')
+s.append(text(BX + 2, BY + 10, "DATUM Y0,Z0 (Z0 = foot bottom plane)", 2.4))
+# View B: bottom, seen from below (viewer at -Z looking +Z): +Y LEFT (aligned with view A), +X DOWN.
 CX0, CY0 = BX, 160.0
 def PC(x, y):
     return CX0 - (y - Y0m) * S, CY0 + (x - X0m) * S
@@ -218,7 +230,7 @@ a = PC(114.1, 145.2); b = PC(116.1, 184.8)
 s.append(f'<rect x="{min(a[0],b[0]):.2f}" y="{min(a[1],b[1]):.2f}" width="{abs(a[0]-b[0]):.2f}" height="{abs(a[1]-b[1]):.2f}" fill="#f4f4f4" stroke="black" stroke-width="0.4"/>')
 a = PC(106.1, 158.5); b = PC(114.1, 184.8)
 s.append(f'<rect x="{min(a[0],b[0]):.2f}" y="{min(a[1],b[1]):.2f}" width="{abs(a[0]-b[0]):.2f}" height="{abs(a[1]-b[1]):.2f}" fill="#e2e2e2" stroke="black" stroke-width="0.4"/>')
-s.append(text(CX0 - 19.8 * S, CY0 - 6, "VIEW C: BOTTOM (from below, looking +Z)", 3.4, "middle", "bold"))
+s.append(text(CX0 - 19.8 * S, CY0 - 6, "VIEW B: BOTTOM (from below, looking +Z)", 3.4, "middle", "bold"))
 s.append(line(CX0 + 4, CY0, CX0 + 4, CY0 + 14, 0.35)); s.append(text(CX0 + 5.5, CY0 + 16, "+X", 2.8))
 s.append(line(CX0, CY0 - 2.5, CX0 - 14, CY0 - 2.5, 0.35)); s.append(text(CX0 - 20, CY0 - 1.5, "+Y", 2.8))
 
@@ -231,19 +243,19 @@ n = 0
 for h in cam:
     n += 1; x, y, z = h["origin"]; px, py = PB(y, z)
     s += thread_symbol(px, py, 0.8, 1.0, S)
-    s.append(text(px + 4.2, py - 3.6, f"S{n}", 3.0, weight="bold", color="#b00000"))
+    s.append(text(px + 7.6, py - 5.4, f"S{n}", 3.0, weight="bold", color="#b00000"))
     face = "boss end, X0" if z > 15 else "foot face, X0"
     rows.append([f"S{n}", "M2x0.4-6H", "1.6 x 6 deep", "5", face, "+X (into part)", f"{y - Y0m:.2f}", f"{z - Z0m:.2f}", "-"])
 for h in tof:
     n += 1; x, y, z = h["origin"]; px, py = PB(y, z)
     s += thread_symbol(px, py, 0.8, 1.0, S)
-    s.append(text(px - 4.2, py - 3.6, f"S{n}", 3.0, anchor="end", weight="bold", color="#b00000"))
+    s.append(text(px - 6.6, py - 4.4, f"S{n}", 3.0, anchor="end", weight="bold", color="#b00000"))
     rows.append([f"S{n}", "M2x0.4-6H", "1.6 THRU (3)", "THRU", "ToF boss face, X 7.0", "+X (exits front)", f"{y - Y0m:.2f}", f"{z - Z0m:.2f}", "-"])
 for h in foot:
     n += 1; x, y, z = h["origin"]; px, py = PC(x, y)
     s += thread_symbol(px, py, 1.25, 1.5, S)
     s.append(text(px + 5.4, py - 4.0, f"S{n}", 3.0, weight="bold", color="#b00000"))
-    rows.append([f"S{n}", "M3x0.5-6H", "2.5 x 4 deep", "3.5", "bottom face, Z0", "+Z (up)", f"{y - Y0m:.2f}", "-", f"{x - X0m:.2f}"])
+    rows.append([f"S{n}", "M3x0.5-6H", "2.5 x 4 deep *", "3.5", "bottom face, Z0", "+Z (up)", f"{y - Y0m:.2f}", "-", f"{x - X0m:.2f}"])
 TX = 215
 s.append(text(TX, 22, "TAPPED HOLES (8)", 4.0, weight="bold"))
 tb, yy = table(TX, 26, ["Hole", "Thread", "Tap drill Ø x depth", "Thread", "Starts at face", "Direction", "Y", "Z", "X"],
@@ -251,19 +263,25 @@ tb, yy = table(TX, 26, ["Hole", "Thread", "Tap drill Ø x depth", "Thread", "Sta
 s += tb
 notes = [
     "NOTES",
-    "1. Datum: X0 = camera mounting face (boss ends + foot front face, all coplanar),",
-    "   Y0 = plate end on the ToF side, Z0 = bottom of the sled.",
+    "1. Datum: X0 = camera mounting face (boss end faces + foot front face, coplanar),",
+    "   Y0 = plate end face on the ToF side, Z0 = bottom face of the foot. The plate",
+    "   chamfer removes the plate's own bottom near the ToF end, so use the foot.",
     "2. S1-S4 (camera) blind M2, tapped from the X0 face. S1/S2 sit in Ø4.6 bosses,",
     "   S3/S4 in the foot block. S5/S6 (ToF) M2 through, 3 mm long, start on",
     "   the Ø3.9 boss faces (X 7.0) and exit the plate front (X 10.0).",
-    "3. S7/S8 blind M3 from the bottom face. Leave >= 0.8 mm above each hole.",
-    "4. Plate front-bottom edge: 2.5 x 45° chamfer. ToF window corners R1.5.",
-    "5. Hole positions per ISO 2768-m; threads 6H. Break sharp edges 0.2 max.",
+    "3. * S7/S8 blind M3 from the bottom face into the foot (foot top at Z 4.8). Drill",
+    "   shoulder 4.0; the drill tip must stay <= 4.5 from Z0, so use a 140° point or",
+    "   flat-bottom drill (a 118° point leaves only 0.05). Do NOT break through the",
+    "   foot top. Bottoming tap for the 3.5 full thread.",
+    "4. Plate front-bottom edge: 2.5 x 45° chamfer (wider than the 2.0 plate, so it",
+    "   leaves a 0.5 step at the foot end; as modelled). ToF window corners R1.5.",
+    "5. As machined, no coating. Deburr; break sharp edges 0.2 max unless modelled.",
+    "   Hole positions per ISO 2768-m; threads 6H.",
     "6. Overall 10.0 (X) x 39.6 (Y) x 27.0 (Z). Plate 2.0 thick.",
 ]
 for k, nline in enumerate(notes):
     s.append(text(TX, yy + 10 + k * 5.0, nline, 3.0 if k == 0 else 2.6, weight="bold" if k == 0 else "normal"))
-s += title_block(W, Hh, "CAMERA + ToF SLED", "Aluminium 6061-T6", "2 of 3", "3:1 (views)")
+s += title_block(W, Hh, "CAMERA + ToF SLED", "Aluminium 6061-T6", "3:1 (views)")
 save(s, "PlatypusOne_A_sled_threads")
 
 # --------------------------------------------------------------------------------------------
@@ -278,6 +296,7 @@ s.append(text(OX + 59, OY - 205, "VIEW A: LID, TOP FACE (screen side up)", 3.4, 
 dx, dy = P(0, -8)
 s.append(line(dx, dy + 6, dx + 14, dy + 6, 0.35)); s.append(text(dx + 15, dy + 7, "+X", 2.8))
 s.append(line(dx - 6, dy, dx - 6, dy - 14, 0.35)); s.append(text(dx - 8, dy - 15.5, "+Y", 2.8))
+s += datum_corner(dx, dy)
 rows = []
 for i, h in enumerate(order[:5], 1):
     x, y, z = h["origin"]; px, py = P(x, y)
@@ -292,9 +311,10 @@ notes = ["NOTES",
          "1. Lid has no tapped holes. The 5 holes line up with shell holes H1 to H5.",
          "2. Plate 2.4 thick. Display window 72 x 115, R1.5 corners, 1.2 x 45° chamfer on the top edge.",
          "3. Outer corners R4.5 / R5 / R8 / R20 to match the shell; top outer edge R1.2.",
-         "4. Same datum as the shell drawing (X0 left outer edge, Y0 front outer edge)."]
+         "4. Datum as the shell: X0 = left outer edge, Y0 = front outer edge; X0,Y0 is their virtual sharp corner.",
+         "5. As machined, no coating. Deburr; break sharp edges 0.2 max unless modelled. Positions per ISO 2768-m."]
 for k, nline in enumerate(notes):
     s.append(text(TX, yy + 10 + k * 5.0, nline, 3.0 if k == 0 else 2.6, weight="bold" if k == 0 else "normal"))
-s += title_block(W, Hh, "LID", "Aluminium 6061-T6", "3 of 3", "1:1")
+s += title_block(W, Hh, "LID", "Aluminium 6061-T6", "1:1")
 save(s, "PlatypusOne_A_lid_holes")
 print("written:", sorted(os.listdir(OUT)))

@@ -26,11 +26,13 @@ paste this into the notes:
   flat heads).
 - **Sled:**
   - M2×0.4 tapped: 4× camera (drill 6, thread 5) and 2× ToF (through, 3 mm)
-  - M3×0.5 tapped: 2× in the foot from below (drill 4, thread 3.5)
+  - M3×0.5 tapped: 2× in the foot from below (drill 4, thread 3.5). Use a
+    140° point or flat-bottom drill so the tip doesn't break through the
+    foot top 4.8 above.
 - Internal corner radii are R3 (R2 at the two screen-bay front corners and
   the boss junctions). The palm knurl is modelled geometry: 90° V-grooves,
   2.0 mm pitch, 0.45 mm deep.
-- Finish: bead blast + anodize (or as quoted).
+- Finish: as machined, no coating. Deburr all edges.
 
 ## `drawings/`: technical drawings for the quote form
 
@@ -48,7 +50,9 @@ PCBWay "Technical drawing" dialog:
 
 Each table gives the thread (M3x0.5-6H / M2x0.4-6H), tap drill Ø × depth,
 full-thread depth, the face the hole starts on, the tap direction, and the
-X/Y(/Z) position from a stated datum. The drawings are regenerated from
+X/Y(/Z) position from a stated datum. Each part has its own drawing; there's
+no sheet set. Shell and lid datum: the virtual corner of the left and front
+outer faces. Sled datum: Z0 is the bottom of the foot. The drawings are regenerated from
 `drawings/holes.json` (read from the Fusion thread features) with
 `python drawings/make_drawings.py` (needs PyMuPDF).
 
