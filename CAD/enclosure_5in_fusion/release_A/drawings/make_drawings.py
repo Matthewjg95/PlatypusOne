@@ -13,7 +13,7 @@ data = json.load(open(os.path.join(SCR, "holes.json")))  # hole data exported fr
 H = [h for h in data["holes"] if "origin" in h]
 
 FONT = "font-family:Arial,Helvetica,sans-serif"
-DATE = "2026-12-15"
+DATE = "2026-12-16"
 
 
 def svg_open(w, h):
@@ -210,7 +210,7 @@ def rect_b(y0, z0, y1, z1, fill="none", w=0.4, dash=None):
     return f'<rect x="{xa:.2f}" y="{ya:.2f}" width="{xb-xa:.2f}" height="{yb-ya:.2f}" fill="{fill}" stroke="black" stroke-width="{w}"{d}/>'
 s.append(rect_b(145.2, 2.0, 184.8, 29.0, fill="#f4f4f4"))                     # plate outline
 cx, cy = PB(172.0, 15.0); s.append(circle(cx, cy, 9.0 * S, w=0.35))           # lens opening Ø18
-a = PB(145.5, 9.5); b = PB(156.5, 20.5)
+a = PB(146.3, 9.5); b = PB(156.5, 20.5)
 s.append(f'<rect x="{min(a[0],b[0]):.2f}" y="{min(a[1],b[1]):.2f}" width="{abs(a[0]-b[0]):.2f}" height="{abs(a[1]-b[1]):.2f}" rx="{1.5*S}" fill="white" stroke="black" stroke-width="0.35"/>')
 s.append(rect_b(158.5, 2.0, 184.8, 6.8, fill="#e2e2e2", w=0.35))              # foot face (X0)
 for (y, z, r) in [(161.5, 25.0, 2.3), (182.5, 25.0, 2.3)]:                    # upper camera bosses (end faces at X0)
@@ -274,7 +274,8 @@ notes = [
     "   flat-bottom drill (a 118° point leaves only 0.05). Do NOT break through the",
     "   foot top. Bottoming tap for the 3.5 full thread.",
     "4. Plate front-bottom edge: 2.5 x 45° chamfer (wider than the 2.0 plate, so it",
-    "   leaves a 0.5 step at the foot end; as modelled). ToF window corners R1.5.",
+    "   leaves a 0.5 step at the foot end; as modelled). ToF window Y 1.1-11.3,",
+    "   Z 7.5-18.5, R1.5 corners: 1.1 min wall to the Y0 end.",
     "5. As machined, no coating. Deburr; break sharp edges 0.2 max unless modelled.",
     "   Hole positions per ISO 2768-m; threads 6H.",
     "6. Overall 10.0 (X) x 39.6 (Y) x 27.0 (Z). Plate 2.0 thick.",
