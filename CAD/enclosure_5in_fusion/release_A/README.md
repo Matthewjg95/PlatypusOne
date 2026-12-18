@@ -61,12 +61,18 @@ outer faces. Sled datum: Z0 is the bottom of the foot. The drawings are regenera
 | File | Notes |
 |---|---|
 | `PlatypusOne_A_shell_print.stl` | Print floor-down. The M3 holes are at Ø2.5, which suits self-tapping M3 in PLA/PETG. |
-| `PlatypusOne_A_lid_print.stl` | Print top face down. |
-| `PlatypusOne_A_sled_print_PETG.stl` | Printable sled: Ø1.8 M2 self-tapping pilots, Ø4.0 holes for M3 × 4 heat-set inserts. |
+| `PlatypusOne_A_lid_print.stl` | Print top face down. Exported at 0.02 mm chord / 6°. |
+| `PlatypusOne_A_sled_print_PETG.stl` | Printable sled (PETG, PA12): Ø1.5 M2 and Ø2.5 × 3.5 M3 holes, both for self-tapping screws. Every wall is ≥ 1 mm. Exported at 0.02 mm chord / 6°. |
 
-The Fusion file keeps the machined sled. To re-export the print version,
-set `SledM2Hole` = 1.8 and `SledM3Hole` = 4.0, and suppress the
-"Sled thread" features.
+The Fusion file keeps the machined sled. To re-export the print version:
+
+- set `SledM2Hole` = 1.5, `SledM3Hole` = 2.5 and `SledM3Depth` = 3.5;
+- suppress the "Sled thread" features;
+- unsuppress "Plate tip land z3.7 (print only)". This flattens the 45° knife
+  edge the chamfer leaves at the plate's ToF end.
+
+Both changes clear PCBWay's 1 mm minimum wall. Before them, the skin over
+the M3 holes was 0.8 mm and the chamfer left a knife edge.
 
 Fasteners: see `../README.md` (lid 5× M3×8 ISO 10642; UNO Q 3× M3×6 pan;
 IMU 4× M3×5 pan; sled foot 2× M3 button head from below).
