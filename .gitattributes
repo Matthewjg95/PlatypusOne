@@ -1,2 +1,10 @@
 # Ruff requires LF even when Git checks out on Windows.
 *.py text eol=lf
+
+# CAD exchange files: never rewrite line endings (STEP is text but must stay byte-exact).
+*.step binary
+*.stp binary
+*.STEP binary
+*.STP binary
+*.stl binary
+*.f3d binary

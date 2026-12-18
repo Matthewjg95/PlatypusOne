@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="0" y="0" width="420" height="297" fill="white"/>
+<rect x="5" y="5" width="410" height="287" fill="none" stroke="black" stroke-width="0.5"/>
+<path d="M 36.50 262.00 L 110.60 262.00 A 4.5 4.5 0 0 0 115.10 257.50 L 115.10 134.00 A 20 20 0 0 1 135.10 114.00 L 145.10 114.00 A 5 5 0 0 0 150.10 109.00 L 150.10 69.00 A 5 5 0 0 0 145.10 64.00 L 40.00 64.00 A 8 8 0 0 0 32.00 72.00 L 32.00 257.50 A 4.5 4.5 0 0 0 36.50 262.00 Z" fill="#f4f4f4" stroke="black" stroke-width="0.5"/>
+<text x="91.00" y="57.00" font-size="3.4" text-anchor="middle" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">VIEW A: TOP (looking down on the open side, -Z)</text>
+<line x1="32.00" y1="268.00" x2="46.00" y2="268.00" stroke="black" stroke-width="0.35"/>
+<text x="47.00" y="269.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">+X</text>
+<line x1="26.00" y1="262.00" x2="26.00" y2="248.00" stroke="black" stroke-width="0.35"/>
+<text x="24.00" y="246.50" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">+Y</text>
+<line x1="32.00" y1="253.00" x2="32.00" y2="262.00" stroke="black" stroke-width="0.15"/>
+<line x1="32.00" y1="262.00" x2="41.00" y2="262.00" stroke="black" stroke-width="0.15"/>
+<circle cx="32.00" cy="262.00" r="0.7" fill="black"/>
+<text x="23.00" y="271.50" font-size="2.4" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">DATUM X0,Y0 (virtual corner)</text>
+<line x1="32.00" y1="276.00" x2="150.10" y2="276.00" stroke="black" stroke-width="0.2"/>
+<text x="91.05" y="275.00" font-size="2.8" text-anchor="middle" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">118.1</text>
+<line x1="18.00" y1="262.00" x2="18.00" y2="64.00" stroke="black" stroke-width="0.2"/>
+<text x="16.50" y="163.00" font-size="2.8" text-anchor="end" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">198.0</text>
+<text x="152.10" y="86.00" font-size="2.4" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">sensor</text>
+<text x="152.10" y="89.20" font-size="2.4" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">face</text>
+<text x="152.10" y="92.40" font-size="2.2" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">(windows)</text>
+<circle cx="38.09" cy="70.09" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 39.59 70.09 A 1.50 1.50 0 1 1 38.09 68.59" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="35.39" y1="70.09" x2="40.79" y2="70.09" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="38.09" y1="67.39" x2="38.09" y2="72.79" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="40.69" y="67.89" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H1</text>
+<circle cx="109.50" cy="70.00" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 111.00 70.00 A 1.50 1.50 0 1 1 109.50 68.50" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="106.80" y1="70.00" x2="112.20" y2="70.00" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="109.50" y1="67.30" x2="109.50" y2="72.70" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="112.10" y="67.80" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H2</text>
+<circle cx="122.11" cy="112.06" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 123.61 112.06 A 1.50 1.50 0 1 1 122.11 110.56" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="119.41" y1="112.06" x2="124.81" y2="112.06" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="122.11" y1="109.36" x2="122.11" y2="114.76" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="124.71" y="109.86" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H3</text>
+<circle cx="40.00" cy="256.00" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 41.50 256.00 A 1.50 1.50 0 1 1 40.00 254.50" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="37.30" y1="256.00" x2="42.70" y2="256.00" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="40.00" y1="253.30" x2="40.00" y2="258.70" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="42.60" y="253.80" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H4</text>
+<circle cx="107.10" cy="256.00" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 108.60 256.00 A 1.50 1.50 0 1 1 107.10 254.50" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="104.40" y1="256.00" x2="109.80" y2="256.00" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="107.10" y1="253.30" x2="107.10" y2="258.70" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="109.70" y="253.80" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H5</text>
+<circle cx="48.18" cy="77.85" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 49.68 77.85 A 1.50 1.50 0 1 1 48.18 76.35" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="45.48" y1="77.85" x2="50.88" y2="77.85" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="48.18" y1="75.15" x2="48.18" y2="80.55" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="50.78" y="75.65" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H6</text>
+<circle cx="100.25" cy="82.93" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 101.75 82.93 A 1.50 1.50 0 1 1 100.25 81.43" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="97.55" y1="82.93" x2="102.95" y2="82.93" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="100.25" y1="80.23" x2="100.25" y2="85.63" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="102.85" y="80.73" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H7</text>
+<circle cx="100.25" cy="110.87" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 101.75 110.87 A 1.50 1.50 0 1 1 100.25 109.37" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="97.55" y1="110.87" x2="102.95" y2="110.87" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="100.25" y1="108.17" x2="100.25" y2="113.57" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="102.85" y="108.67" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H8</text>
+<circle cx="84.54" cy="156.46" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 86.04 156.46 A 1.50 1.50 0 1 1 84.54 154.96" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="81.84" y1="156.46" x2="87.24" y2="156.46" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="84.54" y1="153.76" x2="84.54" y2="159.16" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="87.14" y="154.26" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H9</text>
+<circle cx="104.86" cy="156.46" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 106.36 156.46 A 1.50 1.50 0 1 1 104.86 154.96" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="102.16" y1="156.46" x2="107.56" y2="156.46" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="104.86" y1="153.76" x2="104.86" y2="159.16" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="107.46" y="154.26" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H10</text>
+<circle cx="84.54" cy="136.14" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 86.04 136.14 A 1.50 1.50 0 1 1 84.54 134.64" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="81.84" y1="136.14" x2="87.24" y2="136.14" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="84.54" y1="133.44" x2="84.54" y2="138.84" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="87.14" y="133.94" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H11</text>
+<circle cx="104.86" cy="136.14" r="1.25" fill="none" stroke="black" stroke-width="0.3"/>
+<path d="M 106.36 136.14 A 1.50 1.50 0 1 1 104.86 134.64" fill="none" stroke="black" stroke-width="0.18"/>
+<line x1="102.16" y1="136.14" x2="107.56" y2="136.14" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<line x1="104.86" y1="133.44" x2="104.86" y2="138.84" stroke="black" stroke-width="0.12" stroke-dasharray="1.2,0.6,0.3,0.6"/>
+<text x="107.46" y="133.94" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">H12</text>
+<text x="175.00" y="22.00" font-size="4.0" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">TAPPED HOLES (12)</text>
+<rect x="175" y="26" width="197" height="5.2" fill="#e8e8e8" stroke="black" stroke-width="0.3"/>
+<text x="176.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Hole</text>
+<text x="187.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Thread</text>
+<text x="212.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Tap drill Ø x depth</text>
+<text x="243.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Thread depth</text>
+<text x="264.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Starts at face (Z from bottom)</text>
+<text x="316.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Tap direction</text>
+<text x="341.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">X</text>
+<text x="357.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Y</text>
+<rect x="175" y="31.2" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H1</text>
+<text x="187.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 12 deep</text>
+<text x="243.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8</text>
+<text x="264.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 33 (lid screw)</text>
+<text x="316.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6.09</text>
+<text x="357.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">191.91</text>
+<rect x="175" y="36.4" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H2</text>
+<text x="187.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 12 deep</text>
+<text x="243.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8</text>
+<text x="264.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 33 (lid screw)</text>
+<text x="316.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">77.50</text>
+<text x="357.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">192.00</text>
+<rect x="175" y="41.6" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H3</text>
+<text x="187.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 12 deep</text>
+<text x="243.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8</text>
+<text x="264.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 33 (lid screw)</text>
+<text x="316.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">90.11</text>
+<text x="357.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">149.94</text>
+<rect x="175" y="46.8" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H4</text>
+<text x="187.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 12 deep</text>
+<text x="243.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8</text>
+<text x="264.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 33 (lid screw)</text>
+<text x="316.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8.00</text>
+<text x="357.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6.00</text>
+<rect x="175" y="52.0" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H5</text>
+<text x="187.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 12 deep</text>
+<text x="243.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8</text>
+<text x="264.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 33 (lid screw)</text>
+<text x="316.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">75.10</text>
+<text x="357.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6.00</text>
+<rect x="175" y="57.2" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H6</text>
+<text x="187.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 8 deep</text>
+<text x="243.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6</text>
+<text x="264.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 13 (UNO Q post)</text>
+<text x="316.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">16.18</text>
+<text x="357.20" y="60.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">184.15</text>
+<rect x="175" y="62.4" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H7</text>
+<text x="187.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 8 deep</text>
+<text x="243.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6</text>
+<text x="264.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 13 (UNO Q post)</text>
+<text x="316.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">68.25</text>
+<text x="357.20" y="66.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">179.07</text>
+<rect x="175" y="67.6" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H8</text>
+<text x="187.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 8 deep</text>
+<text x="243.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6</text>
+<text x="264.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 13 (UNO Q post)</text>
+<text x="316.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">68.25</text>
+<text x="357.20" y="71.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">151.13</text>
+<rect x="175" y="72.80000000000001" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H9</text>
+<text x="187.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 5 deep</text>
+<text x="243.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">4</text>
+<text x="264.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 7 (IMU boss)</text>
+<text x="316.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">52.54</text>
+<text x="357.20" y="76.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">105.54</text>
+<rect x="175" y="78.0" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H10</text>
+<text x="187.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 5 deep</text>
+<text x="243.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">4</text>
+<text x="264.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 7 (IMU boss)</text>
+<text x="316.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">72.86</text>
+<text x="357.20" y="81.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">105.54</text>
+<rect x="175" y="83.2" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H11</text>
+<text x="187.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 5 deep</text>
+<text x="243.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">4</text>
+<text x="264.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 7 (IMU boss)</text>
+<text x="316.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">52.54</text>
+<text x="357.20" y="86.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">125.86</text>
+<rect x="175" y="88.4" width="197" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">H12</text>
+<text x="187.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3x0.5-6H</text>
+<text x="212.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2.5 x 5 deep</text>
+<text x="243.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">4</text>
+<text x="264.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Z 7 (IMU boss)</text>
+<text x="316.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">from top (-Z)</text>
+<text x="341.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">72.86</text>
+<text x="357.20" y="92.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">125.86</text>
+<line x1="186.00" y1="26.00" x2="186.00" y2="93.60" stroke="black" stroke-width="0.2"/>
+<line x1="211.00" y1="26.00" x2="211.00" y2="93.60" stroke="black" stroke-width="0.2"/>
+<line x1="242.00" y1="26.00" x2="242.00" y2="93.60" stroke="black" stroke-width="0.2"/>
+<line x1="263.00" y1="26.00" x2="263.00" y2="93.60" stroke="black" stroke-width="0.2"/>
+<line x1="315.00" y1="26.00" x2="315.00" y2="93.60" stroke="black" stroke-width="0.2"/>
+<line x1="340.00" y1="26.00" x2="340.00" y2="93.60" stroke="black" stroke-width="0.2"/>
+<line x1="356.00" y1="26.00" x2="356.00" y2="93.60" stroke="black" stroke-width="0.2"/>
+<text x="175.00" y="103.60" font-size="3.0" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">NOTES</text>
+<text x="175.00" y="108.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">1. Datum: X0 = left outer face, Y0 = front outer face, Z0 = bottom face. The front-left corner is R4.5, so</text>
+<text x="175.00" y="113.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   X0,Y0 is the virtual sharp corner where the two faces would meet. Hole X/Y in the table are from this point.</text>
+<text x="175.00" y="118.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2. All 12 tapped holes are blind, ISO metric coarse M3x0.5, tolerance class 6H. Tap from the open (top) side.</text>
+<text x="175.00" y="123.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">3. Hole depth is measured from the face the hole starts on (column 'Starts at face'), which is given as its</text>
+<text x="175.00" y="128.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   height above Z0. Drill depth = depth to the drill shoulder (full diameter); the drill point is extra.</text>
+<text x="175.00" y="133.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">4. H9 to H12 (IMU bosses): drill shoulder at the floor top (Z 2). A standard 118° point (+0.75) is fine;</text>
+<text x="175.00" y="138.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   1.25 mm of floor remains under the point. Do NOT drill through the floor.</text>
+<text x="175.00" y="143.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">5. H1 to H5 tap into wall pillars / bosses that rise to the rim (Z 33). H6 to H8 tap into Ø6 posts (top at Z 13).</text>
+<text x="175.00" y="148.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6. Internal vertical corners R3 unless modelled smaller: R2 at the two screen-bay front corners and where the</text>
+<text x="175.00" y="153.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   back-left Ø9 pillar meets the walls. Floor-to-wall inside corner square (note 7). Radii as modelled in the STEP.</text>
+<text x="175.00" y="158.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">7. Bottom face plain and flat (no knurl). Outer bottom edge R2 all round. Floor-to-wall inside</text>
+<text x="175.00" y="163.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   corner is square: an end-mill corner radius up to R0.5 is fine.</text>
+<text x="175.00" y="168.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8. Through features, see STEP: 3x floor slots (4 x 62 obround), the sensor windows in the right-hand face,</text>
+<text x="175.00" y="173.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   and the USB-C opening for the UNO Q.</text>
+<text x="175.00" y="178.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">9. As machined, no coating. Deburr; break sharp edges 0.2 max unless modelled.</text>
+<text x="175.00" y="183.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">10. Hole positions per ISO 2768-m; threads per 6H.</text>
+<rect x="265" y="260" width="150" height="32" fill="none" stroke="black" stroke-width="0.4"/>
+<line x1="265.00" y1="270.00" x2="415.00" y2="270.00" stroke="black" stroke-width="0.3"/>
+<line x1="265.00" y1="281.00" x2="415.00" y2="281.00" stroke="black" stroke-width="0.3"/>
+<line x1="340.00" y1="270.00" x2="340.00" y2="292.00" stroke="black" stroke-width="0.3"/>
+<text x="268.00" y="267.00" font-size="3.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">PlatypusOne 5" enclosure (option A): SHELL rev R2b (no knurl, R2 bottom edge)</text>
+<text x="268.00" y="275.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Material: Aluminium 6061-T6</text>
+<text x="268.00" y="279.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Finish: as machined, no coating. Deburr all edges.</text>
+<text x="343.00" y="275.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Units: mm   Scale: 1:1</text>
+<text x="343.00" y="279.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Projection: views as labelled</text>
+<text x="268.00" y="286.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">General tolerance: ISO 2768-m (medium)</text>
+<text x="268.00" y="290.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Master geometry: the STEP file</text>
+<text x="343.00" y="286.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Date 2026-12-16</text>
+<text x="343.00" y="290.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Project: PlatypusOne</text>
+</svg>
