@@ -1,0 +1,237 @@
+{
+ "note": "A1 sled thread features from Fusion (release_A/drawings/holes.json); camera M2 holes moved to the A2 positions by make_A2.py",
+ "holes": [
+  {
+   "part": "SLED",
+   "name": "Sled thread M3x0.5",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    110.3,
+    167.0,
+    2.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    109.04,
+    165.74,
+    2.0
+   ],
+   "bbmax": [
+    111.56,
+    168.26,
+    6.0
+   ],
+   "full": false,
+   "thread_len": 3.5000000000000004
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M3x0.5 (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    110.3,
+    177.0,
+    2.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    109.04,
+    175.74,
+    2.0
+   ],
+   "bbmax": [
+    111.56,
+    178.26,
+    6.0
+   ],
+   "full": false,
+   "thread_len": 3.5000000000000004
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    113.1,
+    147.19,
+    6.11
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    113.1,
+    146.38,
+    5.3
+   ],
+   "bbmax": [
+    116.1,
+    148.0,
+    6.92
+   ],
+   "full": true,
+   "thread_len": null
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (1)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    113.1,
+    147.19,
+    23.89
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    113.1,
+    146.38,
+    23.08
+   ],
+   "bbmax": [
+    116.1,
+    148.0,
+    24.7
+   ],
+   "full": true,
+   "thread_len": null
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (2)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    182.5,
+    14.9
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    181.689,
+    14.089
+   ],
+   "bbmax": [
+    112.1,
+    183.311,
+    15.711
+   ],
+   "full": false,
+   "thread_len": 5.0
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (3)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    161.5,
+    27.4
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    160.689,
+    26.589
+   ],
+   "bbmax": [
+    112.1,
+    162.311,
+    28.211
+   ],
+   "full": false,
+   "thread_len": 5.0
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (4)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    161.5,
+    14.9
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    160.689,
+    14.089
+   ],
+   "bbmax": [
+    112.1,
+    162.311,
+    15.711
+   ],
+   "full": false,
+   "thread_len": 5.0
+  },
+  {
+   "part": "SLED",
+   "name": "Sled thread M2x0.4 (5)",
+   "designation": "M2x0.4",
+   "cls": "6H",
+   "origin": [
+    106.1,
+    182.5,
+    27.4
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius": 0.811,
+   "bbmin": [
+    106.1,
+    181.689,
+    26.589
+   ],
+   "bbmax": [
+    112.1,
+    183.311,
+    28.211
+   ],
+   "full": false,
+   "thread_len": 5.0
+  }
+ ]
+}
