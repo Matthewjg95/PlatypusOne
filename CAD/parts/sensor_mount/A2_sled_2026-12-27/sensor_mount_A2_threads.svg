@@ -180,7 +180,8 @@
 <text x="215.00" y="147.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   Z 7.5-18.5, R1.5 corners: 1.1 min wall to the Y0 end.</text>
 <text x="215.00" y="152.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">5. As machined, no coating. Deburr; break sharp edges 0.2 max unless modelled.</text>
 <text x="215.00" y="157.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   Hole positions per ISO 2768-m; threads 6H.</text>
-<text x="215.00" y="162.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6. Overall 10.0 (X) x 39.6 (Y) x 27.7 (Z): S1/S2 bosses stand 0.7 above the plate. Plate 2.0 thick.</text>
+<text x="215.00" y="162.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6. Overall 10.0 (X) x 39.6 (Y) x 27.7 (Z): S1/S2 bosses stand 0.7 above the</text>
+<text x="215.00" y="167.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">   plate. Plate 2.0 thick.</text>
 <rect x="265" y="260" width="150" height="32" fill="none" stroke="black" stroke-width="0.4"/>
 <line x1="265.00" y1="270.00" x2="415.00" y2="270.00" stroke="black" stroke-width="0.3"/>
 <line x1="265.00" y1="281.00" x2="415.00" y2="281.00" stroke="black" stroke-width="0.3"/>

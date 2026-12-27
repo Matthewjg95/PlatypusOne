@@ -24,6 +24,7 @@ Usage:
   python make_A2.py print <A1_print_PETG.stl> <out.stl>
 Needs: cadquery-ocp (step); trimesh + manifold3d (print).
 """
+
 import sys
 
 FACE_X, PLATE_X = 106.1, 114.1
@@ -33,44 +34,62 @@ BOARD_H, LENS_FROM_CONN = 23.862, 9.462
 BOSS_D, HOLE_DEPTH = 4.6, 6.0
 OLD_BOSS_Z, OLD_FOOT_Z = 25.0, 5.0
 
-board_z0 = LENS_Z - LENS_FROM_CONN                                  # connector edge down
-ROWS = (board_z0 + BOARD_H - HOLE_FROM_EDGE - ROW_PITCH,            # 14.90 (lens row)
-        board_z0 + BOARD_H - HOLE_FROM_EDGE)                        # 27.40
-YS = (LENS_Y - HOLE_DY / 2, LENS_Y + HOLE_DY / 2)                   # 161.5, 182.5
+board_z0 = LENS_Z - LENS_FROM_CONN  # connector edge down
+ROWS = (
+    board_z0 + BOARD_H - HOLE_FROM_EDGE - ROW_PITCH,  # 14.90 (lens row)
+    board_z0 + BOARD_H - HOLE_FROM_EDGE,
+)  # 27.40
+YS = (LENS_Y - HOLE_DY / 2, LENS_Y + HOLE_DY / 2)  # 161.5, 182.5
 HOLES = [(FACE_X, y, z) for z in ROWS for y in YS]
 
 
 def step(src, dst, hole_d=1.6):
-    from OCP.STEPControl import STEPControl_Reader, STEPControl_Writer, STEPControl_AsIs
     from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
-    from OCP.gp import gp_Pnt, gp_Ax2, gp_Dir
-    from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+    from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
     from OCP.Interface import Interface_Static
+    from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+    from OCP.STEPControl import STEPControl_AsIs, STEPControl_Reader, STEPControl_Writer
 
     def xcyl(d, x0, x1, y, z):
-        return BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(x0, y, z), gp_Dir(1, 0, 0)), d / 2, x1 - x0).Shape()
+        return BRepPrimAPI_MakeCylinder(
+            gp_Ax2(gp_Pnt(x0, y, z), gp_Dir(1, 0, 0)), d / 2, x1 - x0
+        ).Shape()
 
     def box(x0, y0, z0, x1, y1, z1):
         return BRepPrimAPI_MakeBox(gp_Pnt(x0, y0, z0), gp_Pnt(x1, y1, z1)).Shape()
 
     def op(cls, a, b):
-        o = cls(a, b); o.Build(); assert o.IsDone(); return o.Shape()
+        o = cls(a, b)
+        o.Build()
+        assert o.IsDone()
+        return o.Shape()
 
-    r = STEPControl_Reader(); r.ReadFile(src); r.TransferRoots(); s = r.OneShape()
-    for y in YS:                                            # old upper bosses
+    r = STEPControl_Reader()
+    r.ReadFile(src)
+    r.TransferRoots()
+    s = r.OneShape()
+    for y in YS:  # old upper bosses
         h = BOSS_D / 2 + 0.2
-        s = op(BRepAlgoAPI_Cut, s, box(FACE_X - 0.1, y - h, OLD_BOSS_Z - h, PLATE_X, y + h, OLD_BOSS_Z + h))
-    for y in YS:                                            # fill old foot holes
+        s = op(
+            BRepAlgoAPI_Cut,
+            s,
+            box(FACE_X - 0.1, y - h, OLD_BOSS_Z - h, PLATE_X, y + h, OLD_BOSS_Z + h),
+        )
+    for y in YS:  # fill old foot holes
         s = op(BRepAlgoAPI_Fuse, s, xcyl(2.0, FACE_X, FACE_X + HOLE_DEPTH + 0.3, y, OLD_FOOT_Z))
-    for (x, y, z) in HOLES:                                 # new bosses
+    for _x, y, z in HOLES:  # new bosses
         s = op(BRepAlgoAPI_Fuse, s, xcyl(BOSS_D, FACE_X, PLATE_X + 0.5, y, z))
-    for (x, y, z) in HOLES:                                 # tap drill
+    for _x, y, z in HOLES:  # tap drill
         s = op(BRepAlgoAPI_Cut, s, xcyl(hole_d, FACE_X - 1, FACE_X + HOLE_DEPTH, y, z))
-    u = ShapeUpgrade_UnifySameDomain(s, True, True, True); u.Build(); s = u.Shape()
+    u = ShapeUpgrade_UnifySameDomain(s, True, True, True)
+    u.Build()
+    s = u.Shape()
     Interface_Static.SetCVal_s("write.step.schema", "AP214IS")
     Interface_Static.SetCVal_s("write.step.unit", "MM")
-    w = STEPControl_Writer(); w.Transfer(s, STEPControl_AsIs); w.Write(dst)
+    w = STEPControl_Writer()
+    w.Transfer(s, STEPControl_AsIs)
+    w.Write(dst)
 
 
 def print_stl(src, dst, hole_d=1.5):
@@ -81,19 +100,25 @@ def print_stl(src, dst, hole_d=1.5):
     def xcyl(d, x0, x1, y, z):
         c = cylinder(radius=d / 2, height=x1 - x0, sections=64)
         c.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
-        c.apply_translation([(x0 + x1) / 2, y, z]); return c
+        c.apply_translation([(x0 + x1) / 2, y, z])
+        return c
 
-    U = lambda a, b: trimesh.boolean.union([a, b], engine="manifold")
-    D = lambda a, b: trimesh.boolean.difference([a, b], engine="manifold")
+    def U(a, b):
+        return trimesh.boolean.union([a, b], engine="manifold")
+
+    def D(a, b):
+        return trimesh.boolean.difference([a, b], engine="manifold")
+
     s = trimesh.load(src)
     for y in YS:
         c = box(extents=[PLATE_X - FACE_X + 0.1, BOSS_D + 0.4, BOSS_D + 0.4])
-        c.apply_translation([(FACE_X + PLATE_X) / 2 - 0.05, y, OLD_BOSS_Z]); s = D(s, c)
+        c.apply_translation([(FACE_X + PLATE_X) / 2 - 0.05, y, OLD_BOSS_Z])
+        s = D(s, c)
     for y in YS:
         s = U(s, xcyl(2.0, FACE_X, FACE_X + HOLE_DEPTH + 0.3, y, OLD_FOOT_Z))
-    for (x, y, z) in HOLES:
+    for _x, y, z in HOLES:
         s = U(s, xcyl(BOSS_D, FACE_X, PLATE_X + 0.5, y, z))
-    for (x, y, z) in HOLES:
+    for _x, y, z in HOLES:
         s = D(s, xcyl(hole_d, FACE_X - 1, FACE_X + HOLE_DEPTH, y, z))
     assert s.is_watertight and len(s.split()) == 1
     s.export(dst)
@@ -102,4 +127,5 @@ def print_stl(src, dst, hole_d=1.5):
 if __name__ == "__main__":
     mode, src, dst = sys.argv[1:4]
     (step if mode == "step" else print_stl)(src, dst)
-    print("rows z", [round(z, 2) for z in ROWS], "y", YS, "board z %.2f..%.2f" % (board_z0, board_z0 + BOARD_H))
+    rows = [round(z, 2) for z in ROWS]
+    print(f"rows z {rows} y {YS} board z {board_z0:.2f}..{board_z0 + BOARD_H:.2f}")
