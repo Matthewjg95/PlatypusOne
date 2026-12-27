@@ -19,13 +19,15 @@ Holes (axis +X, from the board face x 106.1, Ø1.5 x 6 for M2 self-tapping):
 Usage: python fix_sled_camera_holes.py <sled_print.stl> <out.stl>
 Needs: trimesh, manifold3d.
 """
+
 import sys
+
 import numpy as np
 import trimesh
 from trimesh.creation import box, cylinder
 
-FACE_X = 106.1          # camera board face on the sled
-PLATE_X = 114.1         # back of the 2 mm front plate (plate is 114.1..116.1)
+FACE_X = 106.1  # camera board face on the sled
+PLATE_X = 114.1  # back of the 2 mm front plate (plate is 114.1..116.1)
 LENS_Y, LENS_Z = 172.0, 15.0
 HOLE_DY = 21.0
 LENS_FROM_CONN = 9.462  # Pi v2 drawing
@@ -38,8 +40,8 @@ SLED_TOP = 29.0
 
 # connector edge at the bottom
 board_z0 = LENS_Z - LENS_FROM_CONN
-inner_row = board_z0 + BOARD_H - HOLE_FROM_EDGE - ROW_PITCH   # = 14.90
-outer_row = board_z0 + BOARD_H - HOLE_FROM_EDGE               # = 27.40
+inner_row = board_z0 + BOARD_H - HOLE_FROM_EDGE - ROW_PITCH  # = 14.90
+outer_row = board_z0 + BOARD_H - HOLE_FROM_EDGE  # = 27.40
 ys = (LENS_Y - HOLE_DY / 2, LENS_Y + HOLE_DY / 2)
 
 
@@ -52,8 +54,12 @@ def x_cyl(d, x0, x1, y, z, sections=48):
 
 def main(src, dst):
     s = trimesh.load(src)
-    u = lambda a, b: trimesh.boolean.union([a, b], engine="manifold")
-    d = lambda a, b: trimesh.boolean.difference([a, b], engine="manifold")
+
+    def u(a, b):
+        return trimesh.boolean.union([a, b], engine="manifold")
+
+    def d(a, b):
+        return trimesh.boolean.difference([a, b], engine="manifold")
 
     # 1. remove the old upper bosses (z 22.7..27.3) behind the plate
     for y in ys:
@@ -77,8 +83,10 @@ def main(src, dst):
 
     assert s.is_watertight
     s.export(dst)
-    print(f"rows z {inner_row:.2f} / {outer_row:.2f}, y {ys[0]} / {ys[1]}, "
-          f"board z {board_z0:.2f}..{board_z0 + BOARD_H:.2f}; volume {s.volume:.1f}")
+    print(
+        f"rows z {inner_row:.2f} / {outer_row:.2f}, y {ys[0]} / {ys[1]}, "
+        f"board z {board_z0:.2f}..{board_z0 + BOARD_H:.2f}; volume {s.volume:.1f}"
+    )
 
 
 if __name__ == "__main__":
