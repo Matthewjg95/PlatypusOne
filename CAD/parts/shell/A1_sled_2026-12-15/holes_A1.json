@@ -1,0 +1,352 @@
+{
+ "holes": [
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    6.091,
+    183.909,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    4.83,
+    182.64,
+    21.0
+   ],
+   "bbmax": [
+    7.36,
+    185.17,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    77.5,
+    184.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    76.24,
+    182.74,
+    21.0
+   ],
+   "bbmax": [
+    78.76,
+    185.26,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses (2)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    90.112,
+    141.945,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    88.85,
+    140.68,
+    21.0
+   ],
+   "bbmax": [
+    91.38,
+    143.21,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 UNO standoffs (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    16.18,
+    176.15,
+    13.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    14.92,
+    174.89,
+    5.0
+   ],
+   "bbmax": [
+    17.44,
+    177.41,
+    13.0
+   ],
+   "full": false,
+   "thread_len": 6.000000000000001
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 UNO standoffs (2)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    68.25,
+    171.07,
+    13.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    66.99,
+    169.81,
+    5.0
+   ],
+   "bbmax": [
+    69.51,
+    172.33,
+    13.0
+   ],
+   "full": false,
+   "thread_len": 6.000000000000001
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 UNO standoffs (3)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    68.25,
+    143.13,
+    13.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    66.99,
+    141.87,
+    5.0
+   ],
+   "bbmax": [
+    69.51,
+    144.39,
+    13.0
+   ],
+   "full": false,
+   "thread_len": 6.000000000000001
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 chin bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    8.0,
+    -2.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    6.74,
+    -3.26,
+    21.0
+   ],
+   "bbmax": [
+    9.26,
+    -0.74,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 chin bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    75.1,
+    -2.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    73.84,
+    -3.26,
+    21.0
+   ],
+   "bbmax": [
+    76.36,
+    -0.74,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    52.54,
+    117.86,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    51.28,
+    116.6,
+    2.0
+   ],
+   "bbmax": [
+    53.8,
+    119.12,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    72.86,
+    97.54,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    71.6,
+    96.28,
+    2.0
+   ],
+   "bbmax": [
+    74.12,
+    98.8,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses (2)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    52.54,
+    97.54,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    51.28,
+    96.28,
+    2.0
+   ],
+   "bbmax": [
+    53.8,
+    98.8,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 IMU bosses (3)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    72.86,
+    117.86,
+    7.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    71.6,
+    116.6,
+    2.0
+   ],
+   "bbmax": [
+    74.12,
+    119.12,
+    7.0
+   ],
+   "full": false,
+   "thread_len": 4.0
+  }
+ ]
+}

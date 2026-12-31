@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="0" y="0" width="420" height="297" fill="white"/>
+<rect x="5" y="5" width="410" height="287" fill="none" stroke="black" stroke-width="0.5"/>
+<path d="M 36.50 262.00 L 110.60 262.00 A 4.5 4.5 0 0 0 115.10 257.50 L 115.10 134.00 A 20 20 0 0 1 135.10 114.00 L 145.10 114.00 A 5 5 0 0 0 150.10 109.00 L 150.10 69.00 A 5 5 0 0 0 145.10 64.00 L 40.00 64.00 A 8 8 0 0 0 32.00 72.00 L 32.00 257.50 A 4.5 4.5 0 0 0 36.50 262.00 Z" fill="#f4f4f4" stroke="black" stroke-width="0.5"/>
+<rect x="37.55" y="133.50" width="72.00" height="115.00" rx="1.5" fill="white" stroke="black" stroke-width="0.4"/>
+<text x="91.00" y="57.00" font-size="3.4" text-anchor="middle" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">VIEW A: LID, TOP FACE (screen side up)</text>
+<line x1="32.00" y1="268.00" x2="46.00" y2="268.00" stroke="black" stroke-width="0.35"/>
+<text x="47.00" y="269.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">+X</text>
+<line x1="26.00" y1="262.00" x2="26.00" y2="248.00" stroke="black" stroke-width="0.35"/>
+<text x="24.00" y="246.50" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">+Y</text>
+<line x1="32.00" y1="253.00" x2="32.00" y2="262.00" stroke="black" stroke-width="0.15"/>
+<line x1="32.00" y1="262.00" x2="41.00" y2="262.00" stroke="black" stroke-width="0.15"/>
+<circle cx="32.00" cy="262.00" r="0.7" fill="black"/>
+<text x="23.00" y="271.50" font-size="2.4" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">DATUM X0,Y0 (virtual corner)</text>
+<circle cx="38.09" cy="70.09" r="1.70" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="38.09" cy="70.09" r="3.20" fill="none" stroke="black" stroke-width="0.18"/>
+<text x="41.69" y="67.09" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">L1</text>
+<circle cx="109.50" cy="70.00" r="1.70" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="109.50" cy="70.00" r="3.20" fill="none" stroke="black" stroke-width="0.18"/>
+<text x="113.10" y="67.00" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">L2</text>
+<circle cx="122.11" cy="112.06" r="1.70" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="122.11" cy="112.06" r="3.20" fill="none" stroke="black" stroke-width="0.18"/>
+<text x="125.71" y="109.06" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">L3</text>
+<circle cx="40.00" cy="256.00" r="1.70" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="40.00" cy="256.00" r="3.20" fill="none" stroke="black" stroke-width="0.18"/>
+<text x="43.60" y="253.00" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">L4</text>
+<circle cx="107.10" cy="256.00" r="1.70" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="107.10" cy="256.00" r="3.20" fill="none" stroke="black" stroke-width="0.18"/>
+<text x="110.70" y="253.00" font-size="3.0" text-anchor="start" font-weight="bold" fill="#b00000" style="font-family:Arial,Helvetica,sans-serif">L5</text>
+<text x="175.00" y="22.00" font-size="4.0" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">HOLES (5): NO THREADS ON THIS PART</text>
+<rect x="175" y="26" width="166" height="5.2" fill="#e8e8e8" stroke="black" stroke-width="0.3"/>
+<text x="176.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Hole</text>
+<text x="188.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Hole</text>
+<text x="214.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Countersink</text>
+<text x="262.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">For</text>
+<text x="306.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">X</text>
+<text x="324.20" y="29.60" font-size="2.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">Y</text>
+<rect x="175" y="31.2" width="166" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">L1</text>
+<text x="188.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Ø3.4 THRU</text>
+<text x="214.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">90° CSK Ø6.4 on top face</text>
+<text x="262.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3 ISO 10642 flat head</text>
+<text x="306.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6.09</text>
+<text x="324.20" y="34.80" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">191.91</text>
+<rect x="175" y="36.4" width="166" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">L2</text>
+<text x="188.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Ø3.4 THRU</text>
+<text x="214.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">90° CSK Ø6.4 on top face</text>
+<text x="262.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3 ISO 10642 flat head</text>
+<text x="306.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">77.50</text>
+<text x="324.20" y="40.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">192.00</text>
+<rect x="175" y="41.6" width="166" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">L3</text>
+<text x="188.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Ø3.4 THRU</text>
+<text x="214.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">90° CSK Ø6.4 on top face</text>
+<text x="262.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3 ISO 10642 flat head</text>
+<text x="306.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">90.11</text>
+<text x="324.20" y="45.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">149.94</text>
+<rect x="175" y="46.8" width="166" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">L4</text>
+<text x="188.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Ø3.4 THRU</text>
+<text x="214.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">90° CSK Ø6.4 on top face</text>
+<text x="262.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3 ISO 10642 flat head</text>
+<text x="306.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">8.00</text>
+<text x="324.20" y="50.40" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6.00</text>
+<rect x="175" y="52.0" width="166" height="5.2" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">L5</text>
+<text x="188.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Ø3.4 THRU</text>
+<text x="214.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">90° CSK Ø6.4 on top face</text>
+<text x="262.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">M3 ISO 10642 flat head</text>
+<text x="306.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">75.10</text>
+<text x="324.20" y="55.60" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">6.00</text>
+<line x1="187.00" y1="26.00" x2="187.00" y2="57.20" stroke="black" stroke-width="0.2"/>
+<line x1="213.00" y1="26.00" x2="213.00" y2="57.20" stroke="black" stroke-width="0.2"/>
+<line x1="261.00" y1="26.00" x2="261.00" y2="57.20" stroke="black" stroke-width="0.2"/>
+<line x1="305.00" y1="26.00" x2="305.00" y2="57.20" stroke="black" stroke-width="0.2"/>
+<line x1="323.00" y1="26.00" x2="323.00" y2="57.20" stroke="black" stroke-width="0.2"/>
+<text x="175.00" y="67.20" font-size="3.0" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">NOTES</text>
+<text x="175.00" y="72.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">1. Lid has no tapped holes. The 5 holes line up with shell holes H1 to H5.</text>
+<text x="175.00" y="77.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">2. Plate 2.4 thick. Display window 72 x 115, R1.5 corners, 1.2 x 45° chamfer on the top edge.</text>
+<text x="175.00" y="82.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">3. Outer corners R4.5 / R5 / R8 / R20 to match the shell; top outer edge R1.2.</text>
+<text x="175.00" y="87.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">4. Datum as the shell: X0 = left outer edge, Y0 = front outer edge; X0,Y0 is their virtual sharp corner.</text>
+<text x="175.00" y="92.20" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">5. As machined, no coating. Deburr; break sharp edges 0.2 max unless modelled. Positions per ISO 2768-m.</text>
+<rect x="265" y="260" width="150" height="32" fill="none" stroke="black" stroke-width="0.4"/>
+<line x1="265.00" y1="270.00" x2="415.00" y2="270.00" stroke="black" stroke-width="0.3"/>
+<line x1="265.00" y1="281.00" x2="415.00" y2="281.00" stroke="black" stroke-width="0.3"/>
+<line x1="340.00" y1="270.00" x2="340.00" y2="292.00" stroke="black" stroke-width="0.3"/>
+<text x="268.00" y="267.00" font-size="3.6" text-anchor="start" font-weight="bold" fill="black" style="font-family:Arial,Helvetica,sans-serif">PlatypusOne 5" enclosure (option A): LID</text>
+<text x="268.00" y="275.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Material: Aluminium 6061-T6</text>
+<text x="268.00" y="279.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Finish: as machined, no coating. Deburr all edges.</text>
+<text x="343.00" y="275.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Units: mm   Scale: 1:1</text>
+<text x="343.00" y="279.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Projection: views as labelled</text>
+<text x="268.00" y="286.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">General tolerance: ISO 2768-m (medium)</text>
+<text x="268.00" y="290.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Master geometry: the STEP file</text>
+<text x="343.00" y="286.00" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Date 2026-12-16</text>
+<text x="343.00" y="290.00" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" style="font-family:Arial,Helvetica,sans-serif">Project: PlatypusOne</text>
+</svg>
