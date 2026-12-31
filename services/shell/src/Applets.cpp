@@ -115,8 +115,8 @@ std::vector<std::string> previewNotes(const std::string& id) {
         return {"Maps walls, openings and objects from paired camera and depth evidence.",
                 "Consumes Platypus Lab's room-mapping contract; waits on ToF Gate E (#16, #51)."};
     if (id == ids::kViewer3d)
-        return {"Views models and scans with the z-buffer renderer from the Tab5 lab build.",
-                "Port tracked in #51."};
+        return {"Turns the STL files of a folder around on the device.",
+                "Built (services/viewer), but this host does not provide it (#51)."};
     return {"Not built yet (#51)."};
 }
 

@@ -6,6 +6,7 @@
 //   ui_preview --kiosk-session-demo OUTDIR
 //   ui_preview --kiosk-depth-demo OUTDIR
 //   ui_preview --shell-demo OUTDIR
+//   ui_preview --viewer-demo MODELS_DIR OUTDIR   (the 3D viewer on real STL files)
 //   ui_preview --analyze CAPTURE_DIR | source.ppm | raw.json
 //   ui_preview --analyze-yuyv SOURCE.yuyv   (re-run a board capture on the host)
 //
@@ -29,8 +30,10 @@
 #include <platypus/renderer/Renderer.hpp>
 #include <platypus/shell/Applets.hpp>
 #include <platypus/shell/Shell.hpp>
+#include <platypus/viewer/ViewerApplet.hpp>
 #include <platypus/vision/ScoutAnalyzer.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -465,6 +468,42 @@ int renderShellDemo(const std::string& outDir) {
     return 0;
 }
 
+/// The 3D viewer in the shell, one picture per model and view, with the time
+/// each full-size drawing took on this computer.
+int renderViewerDemo(const std::string& models, const std::string& outDir) {
+    namespace fs = std::filesystem;
+    using namespace std::chrono_literals;
+    std::error_code ec;
+    fs::create_directories(outDir, ec);
+    auto display = std::make_shared<MemoryDisplay>(std::uint16_t{800}, std::uint16_t{480});
+    renderer::Renderer r(display);
+    shell::MinimalBoard board(display);
+    filesystem::ProjectStore projects(nullptr);
+    appfw::AppRegistry registry;
+    shell::registerStandardApplets(
+        registry, {{shell::ids::kViewer3d, [&]() -> std::unique_ptr<appfw::IApp> {
+                        return std::make_unique<viewer::ViewerApplet>(viewer::ViewerDeps{models});
+                    }}});
+    shell::Shell sh(registry, appfw::AppContext{board, r, projects, {}});
+    sh.skipSplash();
+    sh.open(shell::ids::kViewer3d);
+    const std::size_t count = std::max<std::size_t>(1, viewer::findModels(models).size());
+    for (std::size_t m = 0; m < count; ++m) {
+        for (int view = 0; view < 4; ++view) {
+            const auto start = std::chrono::steady_clock::now();
+            sh.frame(16ms);
+            const std::chrono::duration<double, std::milli> took =
+                std::chrono::steady_clock::now() - start;
+            const auto name = "model" + std::to_string(m + 1) + "-view" + std::to_string(view + 1);
+            if (!writePpm((fs::path(outDir) / (name + ".ppm")).string(), *display)) return 1;
+            std::printf("%s: %.1f ms\n", name.c_str(), took.count());
+            sh.onButton({2, true});  // board button B: the next standard view
+        }
+        sh.onButton({1, true});  // board button A: the next model
+    }
+    return 0;
+}
+
 /// Re-analyze a frame the board saved (640x480 YUYV source.yuyv) with this
 /// build's analyzer + classifier and print the record: lets a change be
 /// checked against real bench captures without the board.
@@ -608,6 +647,7 @@ int main(int argc, char** argv) {
         return renderKioskSessionDemo(args[1]);
     if (args.size() == 2 && args[0] == "--kiosk-depth-demo") return renderKioskDepthDemo(args[1]);
     if (args.size() == 2 && args[0] == "--shell-demo") return renderShellDemo(args[1]);
+    if (args.size() == 3 && args[0] == "--viewer-demo") return renderViewerDemo(args[1], args[2]);
     if (args.size() == 2 && args[0] == "--analyze-yuyv") return analyzeYuyv(args[1]);
     if (args.size() == 2 && args[0] == "--analyze") return analyzeCapture(args[1]);
     std::fprintf(stderr,
@@ -617,6 +657,7 @@ int main(int argc, char** argv) {
                  "       ui_preview --kiosk-session-demo OUTDIR\n"
                  "       ui_preview --kiosk-depth-demo OUTDIR\n"
                  "       ui_preview --shell-demo OUTDIR\n"
+                 "       ui_preview --viewer-demo MODELS_DIR OUTDIR\n"
                  "       ui_preview --analyze-yuyv SOURCE.yuyv\n"
                  "       ui_preview --analyze CAPTURE_DIR | source.ppm | raw.json\n");
     return 2;

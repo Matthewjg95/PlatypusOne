@@ -22,7 +22,8 @@ add_executable(platypus_tests
     test_session.cpp
     test_settings_store.cpp
     test_shell.cpp
-    test_tof.cpp)
+    test_tof.cpp
+    test_viewer.cpp)
 
 target_link_libraries(platypus_tests PRIVATE
     platypus::ai
@@ -39,6 +40,7 @@ target_link_libraries(platypus_tests PRIVATE
     platypus::session
     platypus::shell
     platypus::tof
+    platypus::viewer
     platypus::vision)
 
 platypus_set_warnings(platypus_tests)

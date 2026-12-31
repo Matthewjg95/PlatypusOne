@@ -24,6 +24,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         platypus::camera_v4l2
         platypus::camera_csi
         platypus::display_drm
-        platypus::tof_monitor)
+        platypus::tof_monitor
+        platypus::viewer)
     platypus_set_warnings(scout_kiosk)
 endif()

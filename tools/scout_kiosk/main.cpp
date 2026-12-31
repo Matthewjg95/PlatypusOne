@@ -10,10 +10,12 @@
 //               [--offscreen-size WxH] [--fake]
 //               [--tof auto|off] [--tof-port N] [--camera-fov HxV]
 //               [--tof-orientation raw|fliph|flipv|rot180] [--shell]
+//               [--models DIR]
 //
 // --shell runs the device shell instead (issue #51): splash, the swipeable
 // applet carousel, and Scout and the depth view as applets on this camera,
-// capture store and ToF client.
+// capture store and ToF client. Its 3D viewer shows the *.stl files in
+// --models (default "models").
 //
 // DEPTH opens the depth view: camera, the VL53L8CX zone grid (UNO Q MCU
 // sketch, read through arduino-router's Monitor) and the two together. The
@@ -46,6 +48,7 @@
 #include <platypus/filesystem/ProjectStore.hpp>
 #include <platypus/shell/Applets.hpp>
 #include <platypus/shell/Shell.hpp>
+#include <platypus/viewer/ViewerApplet.hpp>
 
 #include <algorithm>
 #include <atomic>
@@ -148,7 +151,8 @@ int usage() {
                  "                   [--reference-mm MM] [--prefer dp|dsi] [--offscreen DIR]\n"
                  "                   [--offscreen-size WxH] [--fake]\n"
                  "                   [--tof auto|off] [--tof-port N] [--camera-fov HxV]\n"
-                 "                   [--tof-orientation raw|fliph|flipv|rot180] [--shell]\n");
+                 "                   [--tof-orientation raw|fliph|flipv|rot180] [--shell]\n"
+                 "                   [--models DIR]\n");
     return 2;
 }
 
@@ -159,6 +163,7 @@ int main(int argc, char** argv) {
     std::string cameraKind = "auto";  // auto: CSI when a sensor is bound, else the USB webcam
     std::string outDir = "observations";
     std::string sessionsDir = "sessions";
+    std::string modelsDir = "models";  // STL files for the shell's 3D viewer
     std::string offscreen;
     std::uint16_t offscreenW = 800, offscreenH = 480;
     bool fake = false;
@@ -182,6 +187,8 @@ int main(int argc, char** argv) {
             outDir = next();
         else if (arg == "--sessions")
             sessionsDir = next();
+        else if (arg == "--models")
+            modelsDir = next();
         else if (arg == "--offscreen")
             offscreen = next();
         else if (arg == "--shell")
@@ -504,6 +511,10 @@ int main(int argc, char** argv) {
                                     d.attach = attachRaw;
                                     return std::make_unique<DepthApplet>(std::move(d));
                                 }});
+        provided.push_back({shell::ids::kViewer3d, [&]() -> std::unique_ptr<appfw::IApp> {
+                                return std::make_unique<viewer::ViewerApplet>(viewer::ViewerDeps{
+                                    modelsDir, drm::kBoardButtonA, drm::kBoardButtonB});
+                            }});
         shell::registerStandardApplets(registry, provided);
         shell::ShellOptions options;
         options.buttonNext = drm::kBoardButtonA;
@@ -540,9 +551,9 @@ int main(int argc, char** argv) {
             const auto now = std::chrono::steady_clock::now();
             sh.frame(std::chrono::duration_cast<std::chrono::milliseconds>(now - last));
             last = now;
-            // Applets pace themselves on camera frames; the home screen does not.
-            if (sh.state() != shell::Shell::State::App)
-                std::this_thread::sleep_for(std::chrono::milliseconds(16));
+            // Scout and Depth wait for camera frames. The home screen and the
+            // applets without a camera do not, and would use a whole core.
+            std::this_thread::sleep_until(now + std::chrono::milliseconds(16));
         }
         if (drmDisplay) drmDisplay->close();  // joins the input thread first
         sh.home();                            // stops the active applet: releases the ToF

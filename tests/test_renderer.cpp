@@ -144,6 +144,7 @@ void test_session();
 void test_settings_store();
 void test_shell();
 void test_tof();
+void test_viewer();
 
 int main() {
 #ifdef _MSC_VER
@@ -174,6 +175,7 @@ int main() {
     test_settings_store();
     test_shell();
     test_tof();
+    test_viewer();
     std::puts("All tests passed.");
     return 0;
 }

@@ -39,6 +39,7 @@ add_subdirectory(services/vision)
 add_subdirectory(services/ai)
 add_subdirectory(services/appfw)
 add_subdirectory(services/shell)
+add_subdirectory(services/viewer)
 
 # App *libraries* build unconditionally (tests and tools link them); the
 # guard only gates app executables like the launcher.

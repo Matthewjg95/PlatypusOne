@@ -12,6 +12,9 @@ __pycache__/
 # is worth committing as a bring-up artifact.
 observations/
 
+# STL files put on the device for the 3D viewer (scout_kiosk --shell --models).
+/models/
+
 # Private planning overlay: post-contest / research material stays out of the
 # public repository until its components are promoted into Contest Core.
 # These files remain on local disks; see BOM.md's research-inventory note.
