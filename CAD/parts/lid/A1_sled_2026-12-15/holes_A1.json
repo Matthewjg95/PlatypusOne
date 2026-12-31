@@ -1,0 +1,149 @@
+{
+ "holes": [
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    6.091,
+    183.909,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    4.83,
+    182.64,
+    21.0
+   ],
+   "bbmax": [
+    7.36,
+    185.17,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    77.5,
+    184.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    76.24,
+    182.74,
+    21.0
+   ],
+   "bbmax": [
+    78.76,
+    185.26,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 lid bosses (2)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    90.112,
+    141.945,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    88.85,
+    140.68,
+    21.0
+   ],
+   "bbmax": [
+    91.38,
+    143.21,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 chin bosses",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    8.0,
+    -2.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    6.74,
+    -3.26,
+    21.0
+   ],
+   "bbmax": [
+    9.26,
+    -0.74,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  },
+  {
+   "part": "SHELL",
+   "name": "Thread M3 chin bosses (1)",
+   "designation": "M3x0.5",
+   "cls": "6H",
+   "origin": [
+    75.1,
+    -2.0,
+    21.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius": 1.264,
+   "bbmin": [
+    73.84,
+    -3.26,
+    21.0
+   ],
+   "bbmax": [
+    76.36,
+    -0.74,
+    33.0
+   ],
+   "full": false,
+   "thread_len": 8.0
+  }
+ ]
+}
