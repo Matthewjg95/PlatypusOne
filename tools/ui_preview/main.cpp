@@ -18,6 +18,7 @@
 // --kiosk-session-demo scripts a whole Scout session through the kiosk's own
 // screens and the real capture, analyzer, session and export code, writing
 // one PPM per screen plus the session folder with its CAD artifacts.
+#include "CaptureFile.hpp"
 #include "KioskApplets.hpp"
 #include "KioskCore.hpp"
 
@@ -535,75 +536,6 @@ int analyzeYuyv(const std::string& path) {
     return 0;
 }
 
-/// A binary PPM (P6, maxval 255) as an RGB888 frame; nullopt if unreadable.
-std::optional<hal::Frame> loadPpm(const std::filesystem::path& path) {
-    std::ifstream in(path, std::ios::binary);
-    std::string magic;
-    in >> magic;
-    if (magic != "P6") return std::nullopt;
-    const auto token = [&]() -> long {
-        while (in >> std::ws && in.peek() == '#')
-            in.ignore(1 << 16, '\n');
-        long v = -1;
-        in >> v;
-        return v;
-    };
-    const long w = token(), h = token(), maxval = token();
-    if (w <= 0 || h <= 0 || maxval != 255) return std::nullopt;
-    in.get();  // the single whitespace before the pixels
-    auto bytes = std::make_shared<std::vector<std::byte>>(static_cast<std::size_t>(w * h * 3));
-    if (!in.read(reinterpret_cast<char*>(bytes->data()),
-                 static_cast<std::streamsize>(bytes->size())))
-        return std::nullopt;
-    return hal::Frame({static_cast<std::uint16_t>(w), static_cast<std::uint16_t>(h),
-                       hal::PixelFormat::RGB888, 0.0f},
-                      bytes, std::chrono::steady_clock::time_point{});
-}
-
-/// Number after "key": in a flat JSON object (raw.json is written by the
-/// kiosk with a fixed shape); NaN when absent.
-double jsonNumber(const std::string& json, const std::string& key, std::size_t index = 0) {
-    auto at = json.find("\"" + key + "\":");
-    if (at == std::string::npos) return std::nan("");
-    at += key.size() + 3;
-    if (json[at] == '[') {
-        ++at;
-        for (std::size_t i = 0; i < index; ++i)
-            at = json.find(',', at) + 1;
-    }
-    return std::strtod(json.c_str() + at, nullptr);
-}
-
-/// The raw frame a CSI capture kept, decoded the way the kiosk does (2x2
-/// binning, the white balance recorded with it, gamma).
-std::optional<hal::Frame> loadRaw(const std::filesystem::path& metaPath) {
-    std::ifstream metaIn(metaPath);
-    const std::string meta((std::istreambuf_iterator<char>(metaIn)), {});
-    const auto w = static_cast<std::uint32_t>(jsonNumber(meta, "width"));
-    const auto h = static_cast<std::uint32_t>(jsonNumber(meta, "height"));
-    const auto bpl = static_cast<std::uint32_t>(jsonNumber(meta, "bytes_per_line"));
-    std::ifstream rawIn(metaPath.parent_path() / "raw.raw10", std::ios::binary);
-    std::vector<std::byte> packed(static_cast<std::size_t>(bpl) * h);
-    if (w == 0 || h == 0 ||
-        !rawIn.read(reinterpret_cast<char*>(packed.data()),
-                    static_cast<std::streamsize>(packed.size())))
-        return std::nullopt;
-    const auto raw = hal::bayer::unpackRaw10(packed, {w, h, bpl});
-    if (raw.empty()) return std::nullopt;
-    hal::bayer::RgbParams p;
-    p.blackLevel = static_cast<std::uint16_t>(jsonNumber(meta, "black_level"));
-    for (std::size_t c = 0; c < 3; ++c) {
-        const double g = jsonNumber(meta, "white_balance_gains", c);
-        p.gains[c] = std::isnan(g) ? 1.0f : static_cast<float>(g);
-    }
-    auto rgb = std::make_shared<std::vector<std::byte>>();
-    for (const auto v : hal::bayer::binnedRgb(raw, w, h, p, nullptr))
-        rgb->push_back(static_cast<std::byte>(v));
-    return hal::Frame({static_cast<std::uint16_t>(w / 2), static_cast<std::uint16_t>(h / 2),
-                       hal::PixelFormat::RGB888, 0.0f},
-                      rgb, std::chrono::steady_clock::time_point{});
-}
-
 /// Re-runs a saved capture through this build's inspection: a capture
 /// directory (prefers raw.json, else source.ppm), a source.ppm, or a raw.json.
 int analyzeCapture(const std::string& pathArg) {
@@ -612,7 +544,7 @@ int analyzeCapture(const std::string& pathArg) {
     if (fs::is_directory(path))
         path = fs::exists(path / "raw.json") ? path / "raw.json" : path / "source.ppm";
     const bool isRaw = path.extension() == ".json";
-    const auto frame = isRaw ? loadRaw(path) : loadPpm(path);
+    const auto frame = isRaw ? capture::loadRaw(path) : capture::loadPpm(path);
     if (!frame) {
         std::fprintf(stderr, "error: cannot read %s as a PPM or a raw capture\n",
                      path.string().c_str());

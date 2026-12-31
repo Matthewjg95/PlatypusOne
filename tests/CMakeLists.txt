@@ -4,6 +4,7 @@ add_executable(platypus_tests
     test_app_registry.cpp
     test_applets.cpp
     test_bayer.cpp
+    test_capture_to_step.cpp
     test_event_queue.cpp
     test_export.cpp
     test_fastener_classifier.cpp
@@ -28,6 +29,7 @@ add_executable(platypus_tests
 target_link_libraries(platypus_tests PRIVATE
     platypus::ai
     platypus::camera_bayer
+    platypus::capture_to_step
     platypus::app_engineering_scout
     platypus::appfw
     platypus::display_kms
@@ -55,4 +57,10 @@ else()
     target_compile_options(platypus_tests PRIVATE -UNDEBUG)
 endif()
 
+# The stored washer photo is real evidence, read where it is kept.
+target_compile_definitions(platypus_tests PRIVATE
+    PLATYPUS_WASHER_CAPTURE="${PROJECT_SOURCE_DIR}/docs/hardware/evidence/scout-2026-10-02-washer/scan-0053")
+
 add_test(NAME platypus_tests COMMAND platypus_tests)
+add_test(NAME capture_to_step_example
+    COMMAND capture_to_step --example --out ${CMAKE_CURRENT_BINARY_DIR}/example_plate.step)

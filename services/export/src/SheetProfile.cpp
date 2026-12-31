@@ -1,0 +1,425 @@
+#include "platypus/export/SheetProfile.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <limits>
+#include <numbers>
+#include <numeric>
+#include <optional>
+#include <utility>
+
+namespace platypus::exporter {
+
+namespace {
+
+using Loop = std::vector<PointMm>;
+constexpr double kPi = std::numbers::pi;
+
+// Limits in pixels, because the outline's noise is about a pixel at any scale.
+constexpr double kCornerTolerancePx = 1.5;  ///< smaller bends are not corners
+constexpr double kStraightRmsPx = 0.75;     ///< sides explain the outline to a pixel
+/// A circle this close is a circle: the pixel steps of a small round hole make
+/// an octagon that fits even better.
+constexpr double kSurelyRoundRmsPx = 0.5;
+constexpr std::size_t kMaxSides = 24;       ///< beyond this it is a curve
+constexpr double kSmallestChamferPx = 3.0;  ///< a corner cut less than this is a corner
+constexpr double kShortestSidePx = 6.0;     ///< too few points for a line below this
+/// Two neighbouring corners that both turn less than this (40 degrees) are a
+/// curve cut into chords. An octagon turns 45, a chamfered corner 45 + 45.
+constexpr double kGentleTurn = 40.0 * std::numbers::pi / 180.0;
+constexpr double kCleanRoundness = 0.01;     ///< rms / radius of a well-lit circle
+constexpr double kRoughestRoundness = 0.05;  ///< a regular octagon is 0.024, a hexagon 0.043
+
+double cross(const PointMm& o, const PointMm& a, const PointMm& b) {
+    return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+}
+
+double distance(const PointMm& a, const PointMm& b) {
+    return std::hypot(a.x - b.x, a.y - b.y);
+}
+
+double toSegment(const PointMm& p, const PointMm& a, const PointMm& b) {
+    const double dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+    if (len2 <= 0.0) return distance(p, a);
+    const double t = std::clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0.0, 1.0);
+    return std::hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+struct AreaCentre {
+    double area = 0.0;  ///< signed
+    PointMm centre;
+};
+
+AreaCentre areaCentre(const Loop& loop) {
+    AreaCentre out;
+    const PointMm o = loop.front();  // relative to a vertex, for precision
+    for (std::size_t i = 0; i < loop.size(); ++i) {
+        const auto& a = loop[i];
+        const auto& b = loop[(i + 1) % loop.size()];
+        const double c = cross(o, a, b);
+        out.area += c / 2.0;
+        out.centre.x += c * (a.x + b.x - 2.0 * o.x) / 6.0;
+        out.centre.y += c * (a.y + b.y - 2.0 * o.y) / 6.0;
+    }
+    if (out.area != 0.0) {
+        out.centre.x = o.x + out.centre.x / out.area;
+        out.centre.y = o.y + out.centre.y / out.area;
+    }
+    return out;
+}
+
+/// Points at even steps (at most `step`) along the closed loop, so that a long
+/// segment counts for its length and not as two points.
+Loop resample(const Loop& loop, double step) {
+    Loop out;
+    for (std::size_t i = 0; i < loop.size(); ++i) {
+        const auto& a = loop[i];
+        const auto& b = loop[(i + 1) % loop.size()];
+        const int n = std::max(1, static_cast<int>(std::ceil(distance(a, b) / step)));
+        for (int k = 0; k < n; ++k) {
+            const double t = static_cast<double>(k) / n;
+            out.push_back({a.x + t * (b.x - a.x), a.y + t * (b.y - a.y)});
+        }
+    }
+    return out;
+}
+
+std::size_t farthestFrom(const Loop& loop, const PointMm& p) {
+    std::size_t best = 0;
+    for (std::size_t i = 1; i < loop.size(); ++i)
+        if (distance(loop[i], p) > distance(loop[best], p)) best = i;
+    return best;
+}
+
+/// Indices of the corners. Starts from two points that are corners of any
+/// polygon (farthest from the centre, then farthest from that one).
+std::vector<std::size_t> findCorners(const Loop& pts, const PointMm& centre, double tolerance) {
+    const std::size_t n = pts.size();
+    const std::size_t first = farthestFrom(pts, centre);
+    const std::size_t second = farthestFrom(pts, pts[first]);
+    std::vector<std::size_t> corners{first, second};
+    std::vector<std::pair<std::size_t, std::size_t>> stack{{first, second}, {second, first}};
+    while (!stack.empty()) {
+        const auto [a, b] = stack.back();
+        stack.pop_back();
+        double worst = tolerance;
+        std::size_t index = n;
+        for (std::size_t i = (a + 1) % n; i != b; i = (i + 1) % n) {
+            const double d = toSegment(pts[i], pts[a], pts[b]);
+            if (d > worst) {
+                worst = d;
+                index = i;
+            }
+        }
+        if (index == n) continue;
+        corners.push_back(index);
+        stack.push_back({a, index});
+        stack.push_back({index, b});
+    }
+    std::sort(corners.begin(), corners.end());
+    corners.erase(std::unique(corners.begin(), corners.end()), corners.end());
+    return corners;
+}
+
+struct Line {
+    PointMm at, dir;
+    double length = 0.0;  ///< of the outline it was fitted to
+};
+
+/// Total least squares through the middle 80 % of one side: the pixels next to
+/// a corner are rounded by the camera.
+Line fitSide(const Loop& pts, std::size_t from, std::size_t count) {
+    const std::size_t skip = count / 10;
+    double sx = 0, sy = 0, n = 0;
+    const auto each = [&](auto&& use) {
+        for (std::size_t k = skip; k + skip <= count; ++k)
+            use(pts[(from + k) % pts.size()]);
+    };
+    each([&](const PointMm& p) {
+        sx += p.x;
+        sy += p.y;
+        n += 1.0;
+    });
+    const PointMm mean{sx / n, sy / n};
+    double xx = 0, yy = 0, xy = 0;
+    each([&](const PointMm& p) {
+        xx += (p.x - mean.x) * (p.x - mean.x);
+        yy += (p.y - mean.y) * (p.y - mean.y);
+        xy += (p.x - mean.x) * (p.y - mean.y);
+    });
+    const double angle = 0.5 * std::atan2(2.0 * xy, xx - yy);
+    return {mean,
+            {std::cos(angle), std::sin(angle)},
+            distance(pts[from], pts[(from + count) % pts.size()])};
+}
+
+std::optional<PointMm> meeting(const Line& p, const Line& q) {
+    const double det = p.dir.x * q.dir.y - p.dir.y * q.dir.x;
+    if (std::abs(det) < 0.1) return std::nullopt;  // under 6 degrees: no usable corner
+    const double t = ((q.at.x - p.at.x) * q.dir.y - (q.at.y - p.at.y) * q.dir.x) / det;
+    return PointMm{p.at.x + t * p.dir.x, p.at.y + t * p.dir.y};
+}
+
+std::vector<Line> fitSides(const Loop& pts, const std::vector<std::size_t>& corners) {
+    std::vector<Line> lines;
+    for (std::size_t i = 0; i < corners.size(); ++i) {
+        const std::size_t a = corners[i], b = corners[(i + 1) % corners.size()];
+        lines.push_back(fitSide(pts, a, (b + pts.size() - a) % pts.size()));
+    }
+    return lines;
+}
+
+/// Removes sides that are only a corner marked twice: when the two neighbours,
+/// extended, meet at the outline anyway, the side between them is not real (or
+/// is a chamfer too small to see). Shortest first.
+void dropFalseSides(const Loop& pts, std::vector<Line>& lines, double tolerance) {
+    for (bool dropped = true; dropped && lines.size() > 3;) {
+        dropped = false;
+        std::vector<std::size_t> order(lines.size());
+        std::iota(order.begin(), order.end(), std::size_t{0});
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+            return lines[a].length < lines[b].length;
+        });
+        for (const std::size_t i : order) {
+            const std::size_t n = lines.size();
+            const auto corner = meeting(lines[(i + n - 1) % n], lines[(i + 1) % n]);
+            if (!corner || std::none_of(pts.begin(), pts.end(), [&](const PointMm& p) {
+                    return distance(p, *corner) <= tolerance;
+                }))
+                continue;
+            lines.erase(lines.begin() + static_cast<std::ptrdiff_t>(i));
+            dropped = true;
+            break;
+        }
+    }
+}
+
+/// Where each side meets the one before it; empty when some do not.
+Loop cornersOf(const std::vector<Line>& lines) {
+    Loop out;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const auto corner = meeting(lines[(i + lines.size() - 1) % lines.size()], lines[i]);
+        if (!corner) return {};
+        out.push_back(*corner);
+    }
+    return out;
+}
+
+/// Straight sides through the outline; empty when it is not a polygon.
+Loop fitPolygon(const Loop& pts, const PointMm& centre, double mmPerPx) {
+    const auto marks = findCorners(pts, centre, kCornerTolerancePx * mmPerPx);
+    if (marks.size() < 3 || marks.size() > 2 * kMaxSides) return {};
+    auto lines = fitSides(pts, marks);
+    dropFalseSides(pts, lines, kSmallestChamferPx * mmPerPx);
+    if (lines.size() > kMaxSides) return {};
+    Loop out = cornersOf(lines);
+    if (out.empty()) return {};
+
+    // Fit again between the corners found, so that each side uses all of its
+    // points.
+    std::vector<std::size_t> corners;
+    for (const auto& corner : out) {
+        std::size_t best = 0;
+        for (std::size_t i = 1; i < pts.size(); ++i)
+            if (distance(pts[i], corner) < distance(pts[best], corner)) best = i;
+        corners.push_back(best);
+    }
+    const std::size_t sides = corners.size();
+    for (std::size_t i = 0; i < sides; ++i)
+        if (distance(pts[corners[i]], pts[corners[(i + 1) % sides]]) < kShortestSidePx * mmPerPx)
+            return {};
+    out = cornersOf(fitSides(pts, corners));
+    if (out.empty()) return {};
+
+    const auto gentle = [&](std::size_t i) {
+        const auto& a = out[(i + sides - 1) % sides];
+        const auto& b = out[i % sides];
+        const auto& c = out[(i + 1) % sides];
+        const double dot = (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y);
+        return std::abs(std::atan2(cross(a, b, c), dot)) < kGentleTurn;
+    };
+    for (std::size_t i = 0; i < sides; ++i)
+        if (gentle(i) && gentle(i + 1)) return {};
+    return out;
+}
+
+struct Deviation {
+    double rms = 0.0, max = 0.0;
+};
+
+template <typename Distance>
+Deviation deviation(const Loop& pts, Distance&& of) {
+    Deviation d;
+    for (const auto& p : pts) {
+        const double v = std::abs(of(p));
+        d.rms += v * v;
+        d.max = std::max(d.max, v);
+    }
+    d.rms = std::sqrt(d.rms / static_cast<double>(pts.size()));
+    return d;
+}
+
+double toLoop(const PointMm& p, const Loop& loop) {
+    double best = std::numeric_limits<double>::max();
+    for (std::size_t i = 0; i < loop.size(); ++i)
+        best = std::min(best, toSegment(p, loop[i], loop[(i + 1) % loop.size()]));
+    return best;
+}
+
+/// Whether segments ab and cd meet, touching included.
+bool meet(const PointMm& a, const PointMm& b, const PointMm& c, const PointMm& d) {
+    const auto side = [](double v) { return (v > 0.0) - (v < 0.0); };
+    if (side(cross(a, b, c)) * side(cross(a, b, d)) < 0 &&
+        side(cross(c, d, a)) * side(cross(c, d, b)) < 0)
+        return true;
+    constexpr double kTouch = 1e-6;
+    return toSegment(a, c, d) < kTouch || toSegment(b, c, d) < kTouch ||
+           toSegment(c, a, b) < kTouch || toSegment(d, a, b) < kTouch;
+}
+
+bool crossesItself(const Loop& loop) {
+    const std::size_t n = loop.size();
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = i + 2; j < n; ++j) {
+            if (i == 0 && j == n - 1) continue;  // neighbours share a corner
+            if (meet(loop[i], loop[i + 1], loop[j], loop[(j + 1) % n])) return true;
+        }
+    return false;
+}
+
+bool crossEachOther(const Loop& a, const Loop& b) {
+    for (std::size_t i = 0; i < a.size(); ++i)
+        for (std::size_t j = 0; j < b.size(); ++j)
+            if (meet(a[i], a[(i + 1) % a.size()], b[j], b[(j + 1) % b.size()])) return true;
+    return false;
+}
+
+bool contains(const Loop& loop, const PointMm& p) {
+    bool in = false;
+    for (std::size_t i = 0, j = loop.size() - 1; i < loop.size(); j = i++)
+        if ((loop[i].y > p.y) != (loop[j].y > p.y) &&
+            p.x < (loop[j].x - loop[i].x) * (p.y - loop[i].y) / (loop[j].y - loop[i].y) + loop[i].x)
+            in = !in;
+    return in;
+}
+
+Loop boundary(const ProfileLoop& loop) {
+    if (loop.kind != LoopKind::Circle) return loop.corners;
+    Loop out;
+    constexpr int kSteps = 180;
+    for (int i = 0; i < kSteps; ++i) {
+        const double a = 2.0 * kPi * i / kSteps;
+        out.push_back({loop.centre.x + loop.diameter / 2.0 * std::cos(a),
+                       loop.centre.y + loop.diameter / 2.0 * std::sin(a)});
+    }
+    return out;
+}
+
+ProfileLoop fitLoop(Loop traced, double mmPerPx, std::string id) {
+    ProfileLoop out;
+    out.id = std::move(id);
+    auto [area, centre] = areaCentre(traced);
+    if (area < 0.0) std::reverse(traced.begin(), traced.end());
+    out.centre = centre;
+    const Loop pts = resample(traced, 0.5 * mmPerPx);
+
+    const double radius = std::sqrt(std::abs(area) / kPi);
+    const auto round =
+        deviation(pts, [&](const PointMm& p) { return distance(p, out.centre) - radius; });
+    const Loop polygon = fitPolygon(pts, centre, mmPerPx);
+    const auto straight =
+        polygon.empty() || crossesItself(polygon)
+            ? Deviation{1e9, 1e9}
+            : deviation(pts, [&](const PointMm& p) { return toLoop(p, polygon); });
+
+    if (round.rms > kSurelyRoundRmsPx * mmPerPx && straight.rms <= kStraightRmsPx * mmPerPx &&
+        1.5 * straight.rms < round.rms) {
+        out.kind = LoopKind::Polygon;
+        out.corners = polygon;
+        out.centre = areaCentre(polygon).centre;
+        out.rmsMm = straight.rms;
+        out.maxMm = straight.max;
+        return out;
+    }
+    const double clean = std::max(kStraightRmsPx * mmPerPx, kCleanRoundness * radius);
+    if (round.rms <= std::max(clean, kRoughestRoundness * radius)) {
+        out.kind = LoopKind::Circle;
+        out.diameter = 2.0 * radius;
+        out.rmsMm = round.rms;
+        out.maxMm = round.max;
+        out.rough = round.rms > clean;
+        return out;
+    }
+    out.corners = std::move(traced);
+    return out;
+}
+
+}  // namespace
+
+std::string_view to_string(LoopKind kind) noexcept {
+    switch (kind) {
+        case LoopKind::Circle:
+            return "circle";
+        case LoopKind::Polygon:
+            return "polygon";
+        case LoopKind::Traced:
+            return "traced";
+    }
+    return "unknown";
+}
+
+SheetProfile fitProfile(const geometry::Outline2& outlinePx, double mmPerPx) {
+    SheetProfile profile;
+    if (outlinePx.empty() || !(mmPerPx > 0.0) || !std::isfinite(mmPerPx)) return profile;
+    float minX = std::numeric_limits<float>::max();
+    float maxY = std::numeric_limits<float>::lowest();
+    for (const auto& p : outlinePx.outer) {
+        minX = std::min(minX, p.x);
+        maxY = std::max(maxY, p.y);
+    }
+    const auto toMm = [&](const std::vector<geometry::Vec2>& loop) {
+        Loop out;
+        for (const auto& p : loop)
+            out.push_back({(static_cast<double>(p.x) - minX) * mmPerPx,
+                           (static_cast<double>(maxY) - p.y) * mmPerPx});
+        return out;
+    };
+    profile.outer = fitLoop(toMm(outlinePx.outer), mmPerPx, "outer");
+    for (const auto& hole : outlinePx.holes)
+        if (hole.size() >= 3)
+            profile.holes.push_back(
+                fitLoop(toMm(hole), mmPerPx, "hole" + std::to_string(profile.holes.size() + 1)));
+    return profile;
+}
+
+std::string profileProblem(const SheetProfile& profile) {
+    std::vector<std::pair<const ProfileLoop*, Loop>> loops;
+    const auto add = [&](const ProfileLoop& loop) -> std::string {
+        auto edge = boundary(loop);
+        if (edge.size() < 3 || (loop.kind == LoopKind::Circle && !(loop.diameter > 0.0)))
+            return loop.id + " has no size";
+        for (const auto& p : edge)
+            if (!std::isfinite(p.x) || !std::isfinite(p.y)) return loop.id + " is not finite";
+        if (!(areaCentre(edge).area > 0.0)) return loop.id + " is not counter-clockwise";
+        if (loop.kind != LoopKind::Circle && crossesItself(edge))
+            return loop.id + " crosses itself";
+        loops.emplace_back(&loop, std::move(edge));
+        return {};
+    };
+    if (auto why = add(profile.outer); !why.empty()) return why;
+    for (const auto& hole : profile.holes)
+        if (auto why = add(hole); !why.empty()) return why;
+    for (std::size_t i = 1; i < loops.size(); ++i) {
+        const auto& [hole, edge] = loops[i];
+        if (crossEachOther(edge, loops[0].second) || !contains(loops[0].second, edge.front()))
+            return hole->id + " is not inside the part";
+        for (std::size_t j = 1; j < i; ++j)
+            if (crossEachOther(edge, loops[j].second) || contains(edge, loops[j].second.front()) ||
+                contains(loops[j].second, edge.front()))
+                return hole->id + " meets " + loops[j].first->id;
+    }
+    return {};
+}
+
+}  // namespace platypus::exporter
