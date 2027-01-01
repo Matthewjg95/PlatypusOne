@@ -87,7 +87,9 @@ the diameters of the report, so enter those too if they are off.
   keep their direction, and along the axis of a slotted part nothing but its middle can be used.
 
 Why this matters: in the one real photo (`scan-0053`) the bore of the washer reads 0.52 mm off the
-middle, more than any size is off. Nobody measured how central the real bore is. Checked on
+middle, more than any size is off. Part of that is the tool: it takes the middle of the area, which
+the notch of a glint pulls aside, and an earlier circle fit of the same photo gave 0.15 mm
+(`RUN_RECORD.md` there). Nobody measured how central the real bore is. Checked on
 worked-out cases and 1200 random sets of distances, not on a part with measured hole positions.
 
 ## How exact

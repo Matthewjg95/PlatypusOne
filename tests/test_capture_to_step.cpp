@@ -685,8 +685,8 @@ void test_entered_distances() {
                 .empty());
     assert(at(p.holes[0], 10, 10) && at(p.holes[1], 30, 10) && at(p.holes[2], 30, 25));
     // Both ends of a row that do agree are fine.
-    assert(
-        exporter::enterDistances(p, {{"hole1-outer.side2", 28}, {"hole1-outer.side4", 12}}).empty());
+    assert(exporter::enterDistances(p, {{"hole1-outer.side2", 28}, {"hole1-outer.side4", 12}})
+               .empty());
     assert(at(p.holes[0], 12, 10));
     // Calipers never agree to the last digit: within 0.03 mm it is no contradiction,
     // and the hole does not slide along the sides to make it exact.
@@ -823,9 +823,10 @@ void test_entered_distances_on_random_parts() {
             }
         }
     }
-    std::printf("  entered distances: %d cases, %d distances (%d exact), %d contradictions "
-                "refused\n",
-                parts, entered, exact, contradictions);
+    std::printf(
+        "  entered distances: %d cases, %d distances (%d exact), %d contradictions "
+        "refused\n",
+        parts, entered, exact, contradictions);
 }
 
 /// From the photo to the file: sizes keep what they are, and the distances
@@ -839,9 +840,8 @@ void test_entered_distances_through_the_camera() {
     assert(plain.ok() && plain.worstErrorMm < 0.05 && plain.distances.size() == 5 * 4 + 10);
     assert(plain.report.find("size error hole5-hole1.wall") != std::string::npos);
 
-    options.set = {{"outer.side1", 34.4},       {"hole1", 12.1},
-                   {"hole1-outer.side2", 17.2}, {"hole1-outer.side1", 20.1},
-                   {"hole1-hole2", 19.3},       {"hole3-hole1.wall", 11.0}};
+    options.set = {{"outer.side1", 34.4},       {"hole1", 12.1},       {"hole1-outer.side2", 17.2},
+                   {"hole1-outer.side1", 20.1}, {"hole1-hole2", 19.3}, {"hole3-hole1.wall", 11.0}};
     const auto r = capture::convert(frame, options);
     if (!r.ok()) std::printf("%s\n", r.error.c_str());
     assert(r.ok() && r.report.find("WARNING") == std::string::npos);

@@ -119,8 +119,8 @@ struct NamedSize {
 /// possible in sum: one distance to a side moves a hole square to that side, one
 /// between two holes moves both by half. Enter sizes first. Distances that
 /// contradict each other are refused, not averaged; one that the others already
-/// give to 0.03 mm (calipers) is accepted and changes nothing. Returns why it is not possible (the profile is
-/// then left alone), or empty.
+/// give to 0.03 mm (calipers) is accepted and changes nothing. Returns why it is not possible (the
+/// profile is then left alone), or empty.
 [[nodiscard]] std::string enterDistances(SheetProfile& profile,
                                          const std::map<std::string, double>& distances);
 

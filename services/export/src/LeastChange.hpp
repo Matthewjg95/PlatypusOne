@@ -12,8 +12,7 @@ namespace platypus::exporter {
 /// Solves a x = b for a symmetric positive matrix; empty when a condition
 /// says nothing new: `least` is the smallest share of it, squared, that the
 /// conditions before it may leave over.
-inline std::vector<double> solveSymmetric(std::vector<std::vector<double>> a,
-                                          std::vector<double> b,
+inline std::vector<double> solveSymmetric(std::vector<std::vector<double>> a, std::vector<double> b,
                                           double least = 1e-12) {
     const std::size_t n = b.size();
     for (std::size_t i = 0; i < n; ++i) {

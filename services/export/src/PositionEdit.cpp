@@ -194,8 +194,8 @@ std::optional<Row> place(const SheetProfile& profile, const std::vector<Target>&
                     square[k][l] += slope[k][j] * slope[l][j];
             }
         }
-        const auto weight = solveSymmetric(std::move(square), std::move(right),
-                                           kOwnShare * kOwnShare);
+        const auto weight =
+            solveSymmetric(std::move(square), std::move(right), kOwnShare * kOwnShare);
         if (weight.empty()) return std::nullopt;  // one says nothing new, or contradicts
         double moved = 0.0, farthest = 0.0;
         for (std::size_t j = 0; j < x.size(); ++j) {
@@ -206,8 +206,7 @@ std::optional<Row> place(const SheetProfile& profile, const std::vector<Target>&
             farthest = std::max(farthest, std::abs(to));
             x[j] = to;
         }
-        if (!std::isfinite(moved) ||
-            farthest > std::max(kRunaway * request, kPhotoErrorMm))
+        if (!std::isfinite(moved) || farthest > std::max(kRunaway * request, kPhotoErrorMm))
             return std::nullopt;
         if (moved < kExactMm) {
             for (const auto& t : targets)
