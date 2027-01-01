@@ -14,7 +14,7 @@ from above, as for every Scout capture.
 | Option | Meaning |
 |---|---|
 | `--thickness MM` | Required. A photo from above does not show it |
-| `--set hole1=8.71` | A circle's diameter measured with calipers; replaces the photo's value |
+| `--set hole1=8.71` | A size measured with calipers; replaces the photo's value. Any size of the report: `outer.side1`, `outer.radius2`, `hole1.width`. Repeat for more |
 | `--truth outer=19.12` | Prints the size error of the photo. Does not change the part |
 | `--reference-mm MM` | Side of the square, if it is not 20 mm |
 | `--as-traced` | Does not look for the edge beyond a glint (see below) |
@@ -37,13 +37,30 @@ than about 12 degrees disappears.
 
 Two arcs that meet without a straight side between them, ovals and free curves come through as short
 straight pieces, and a warning says so. An uneven round edge also gives a warning. Nothing is
-snapped to round numbers or right angles. `--set` works for circles only, not yet for a slot or a
-radius.
+snapped to round numbers or right angles.
 
 Small corners are the weak spot. Below about 10 px radius (1 mm in the usual photo) a rounded corner
 often reads as a sharp or a cut one, and where it is found a side was up to 0.95 mm off. A small
 sharp step was read as an arc in 2 of 128 drawn parts. An oval that is less than about 10 % out of
 round still reads as a circle; 1 of 128 drawn ovals came out as a plate with four round corners.
+
+## Entering measured sizes
+
+`--set` changes one outline at a time, and the rest of that outline follows:
+
+- Sides keep their direction, and radii that were not entered stay. One long side of a plate entered
+  as 32.4 mm: the plate stays a rectangle, and the opposite side grows by the same amount.
+- Smooth joints stay smooth. A tab with a round end gets a rounder end when it gets wider.
+- Everything moves as little as possible, so a plate grows to both sides of its middle. Holes stay
+  where the photo shows them.
+- Only if the entered sizes cannot be met that way do radii change, and only then directions: with
+  both long sides entered as 32.4 mm the short sides become parallel.
+- A slot keeps its middle and its axis.
+
+The report marks each size that was entered, and each that followed. Sizes that do not fit together
+are refused, not averaged. A value more than 1 mm and 10 % away from the photo gives a warning,
+because it is probably meant for another side. An outline that came through as short straight pieces
+has no sizes to enter. Positions, such as the distance from a hole to an edge, cannot be entered yet.
 
 ## How exact
 

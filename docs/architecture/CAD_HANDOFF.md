@@ -51,8 +51,9 @@ Planned adapter classes may include:
 - FreeCAD or other CAD integrations;
 - STEP or native solid generation only after a geometry pipeline can justify it.
   First step, 2026-12-31: `tools/capture_to_step` makes a flat part from one
-  photo. A person has to enter the thickness and can replace a hole's or a
-  round part's diameter; both are marked as entered by hand in the report.
+  photo. A person has to enter the thickness and can replace any size with a
+  measured one; both are marked as entered by hand in the report, and so is every
+  size that changed along with an entered one.
 
 Every adapter must preserve units, provenance, uncertainty, coordinate frames, and
 the distinction between observed, measured, derived, inferred, and unresolved data.

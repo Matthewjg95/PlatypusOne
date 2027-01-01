@@ -27,6 +27,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -81,6 +82,22 @@ struct SlotSize {
 /// Length of the edge after corner i as a drawing states it. A side that ends
 /// in a fillet counts to where the sides would meet without the fillet.
 [[nodiscard]] double sideLength(const ProfileLoop& loop, std::size_t i);
+
+struct NamedSize {
+    std::string name;  ///< "" (a circle's diameter), "width", "length", "side1", "radius1"...
+    double mm = 0.0;
+};
+/// The sizes a person can read off a loop and enter; none for Traced.
+[[nodiscard]] std::vector<NamedSize> namedSizes(const ProfileLoop& loop);
+
+/// Gives a loop the sizes a person measured, by name. Side directions and the
+/// radii that were not entered stay as they are if the entered sizes allow it,
+/// smooth joints stay smooth, and everything moves as little as possible, so a
+/// wider plate grows to both sides. Sizes that hang together with the entered
+/// ones change too: the opposite side of a rectangle follows. A slot keeps its
+/// middle and axis. Returns why it is not possible (the loop is then left
+/// alone), or empty.
+[[nodiscard]] std::string enterSizes(ProfileLoop& loop, const std::map<std::string, double>& sizes);
 
 /// Why this profile cannot become a solid (crossing sides, a hole that leaves
 /// the part or meets another), or empty when it can.

@@ -4,6 +4,7 @@ add_library(platypus_export STATIC
     src/OutlineExport.cpp
     src/RoundedFit.cpp
     src/SheetProfile.cpp
+    src/SizeEdit.cpp
     src/StepExport.cpp
     src/Png.cpp)
 add_library(platypus::export ALIAS platypus_export)

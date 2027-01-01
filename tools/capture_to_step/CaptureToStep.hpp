@@ -13,7 +13,8 @@ namespace platypus::capture {
 struct Options {
     double thicknessMm = 0.0;  ///< a top-down photo cannot show it, so it is required
     double referenceMm = 20.0;
-    /// Circle diameters a person measured, by loop id; used instead of the photo's.
+    /// Sizes a person measured, by dimension id ("hole1", "outer.side1"); used
+    /// instead of the photo's. The rest of that outline follows (enterSizes).
     std::map<std::string, double> set;
     /// Known sizes to compare with, by dimension id. Never changes the part.
     std::map<std::string, double> truth;
@@ -26,7 +27,7 @@ struct Options {
 struct Dimension {
     std::string id;  ///< "hole1" (a diameter), "outer.side1", "outer.radius1", "hole2.width"...
     double mm = 0.0;
-    double measuredMm = 0.0;  ///< from the photo; differs from mm only when set
+    double measuredMm = 0.0;  ///< from the photo; differs from mm when this or a neighbour was set
 };
 
 struct Result {

@@ -9,7 +9,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <map>
 #include <numbers>
+#include <string>
+#include <vector>
 
 namespace platypus::capture {
 
@@ -19,6 +22,11 @@ using exporter::LoopKind;
 
 /// How wide a rounded rim can be: assumed, about half the thickness of a 2 mm part.
 constexpr double kRimReachMm = 1.0;
+
+/// An entered size this far from the photo is more likely the wrong side than a
+/// bad photo; the worst real case so far was 0.72 mm.
+constexpr double kSurprisingMm = 1.0;
+constexpr double kSurprisingShare = 0.1;
 
 template <typename... Args>
 std::string format(const char* pattern, Args... args) {
@@ -32,6 +40,10 @@ std::vector<exporter::ProfileLoop*> loopsOf(exporter::SheetProfile& profile) {
     for (auto& hole : profile.holes)
         loops.push_back(&hole);
     return loops;
+}
+
+bool isInwards(const exporter::ProfileLoop& loop, std::size_t i) {
+    return loop.arcs[i].radius > 0.0 && !loop.arcs[i].outward;
 }
 
 }  // namespace
@@ -66,77 +78,84 @@ Result convert(const hal::Frame& frame, const Options& options) {
             "it, by up to %.2f mm\n",
             100.0 * rim.share, rim.largestShiftPx * a.mmPerPixel);
     const auto warn = [&](const std::string& line) { warnings += "WARNING: " + line + "\n"; };
-    std::size_t used = 0;
+    std::map<std::string, std::map<std::string, double>> entered;
+    for (const auto& [id, mm] : options.set) {
+        const auto dot = id.find('.');
+        entered[id.substr(0, dot)][dot == std::string::npos ? "" : id.substr(dot + 1)] = mm;
+    }
+    std::string refused;
     for (auto* loop : loopsOf(result.profile)) {
-        const auto given = options.set.find(loop->id);
         const std::string fit = format("fit rms %.2f mm, worst %.2f mm", loop->rmsMm, loop->maxMm);
+        const auto photo = exporter::namedSizes(*loop);
+        const auto given = entered.extract(loop->id);
+        if (given)
+            if (const auto why = exporter::enterSizes(*loop, given.mapped()); !why.empty())
+                refused += why + "\n";
+
+        // What a size was before, when it is no longer what the photo says.
+        const auto now = exporter::namedSizes(*loop);
+        std::vector<std::string> notes(now.size());
+        for (std::size_t i = 0; i < now.size(); ++i) {
+            const auto& [name, mm] = now[i];
+            const auto id = name.empty() ? loop->id : loop->id + "." + name;
+            const double before = photo[i].mm;
+            result.dimensions.push_back({id, mm, before});
+            if (given && given.mapped().contains(name)) {
+                notes[i] = format("entered by hand; the photo says %.2f mm", before);
+                if (std::abs(mm - before) > std::max(kSurprisingMm, kSurprisingShare * before))
+                    warn(
+                        format("%s was entered as %.2f mm but the photo says %.2f mm: is it the "
+                               "right one?",
+                               id.c_str(), mm, before));
+            } else if (std::abs(mm - before) >= 0.005) {
+                notes[i] = format("follows the entered sizes; the photo says %.2f mm", before);
+            }
+        }
+        const auto lines = [&] {
+            std::string out;
+            for (std::size_t i = 0; i < now.size(); ++i)
+                out +=
+                    format("        %s %.2f mm", now[i].name.c_str(), now[i].mm) +
+                    (loop->kind == LoopKind::Rounded && isInwards(*loop, i) ? " (inwards)" : "") +
+                    (notes[i].empty() ? "" : ", " + notes[i]) + "\n";
+            return out;
+        };
         switch (loop->kind) {
-            case LoopKind::Circle: {
-                Dimension d{loop->id, loop->diameter, loop->diameter};
-                if (given != options.set.end()) {
-                    ++used;
-                    if (!(given->second > 0.0) || !std::isfinite(given->second))
-                        return fail("the size given for " + loop->id + " is not positive");
-                    d.mm = loop->diameter = given->second;
-                    loop->corrected = true;
-                }
+            case LoopKind::Circle:
                 sizes +=
                     format("%-7s circle   diameter %.2f mm at (%.2f, %.2f), %s\n", loop->id.c_str(),
-                           d.mm, loop->centre.x, loop->centre.y, fit.c_str());
-                if (loop->corrected)
-                    sizes +=
-                        format("        entered by hand; the photo says %.2f mm\n", d.measuredMm);
+                           loop->diameter, loop->centre.x, loop->centre.y, fit.c_str());
+                if (!notes[0].empty()) sizes += "        " + notes[0] + "\n";
                 if (loop->rough && !loop->corrected)
                     warn(loop->id +
                          " is taken as a circle but its edge is uneven (glint, shadow "
                          "or not round): check it with calipers and use --set " +
                          loop->id + "=MM");
-                result.dimensions.push_back(d);
                 break;
-            }
-            case LoopKind::Polygon: {
+            case LoopKind::Polygon:
                 sizes += format("%-7s polygon  %zu sides, %s\n", loop->id.c_str(),
-                                loop->corners.size(), fit.c_str());
-                for (std::size_t i = 0; i < loop->corners.size(); ++i) {
-                    const auto& p = loop->corners[i];
-                    const auto& q = loop->corners[(i + 1) % loop->corners.size()];
-                    const double length = std::hypot(q.x - p.x, q.y - p.y);
-                    result.dimensions.push_back(
-                        {loop->id + ".side" + std::to_string(i + 1), length, length});
-                    sizes += format("        side%zu %.2f mm\n", i + 1, length);
-                }
+                                loop->corners.size(), fit.c_str()) +
+                         lines();
                 break;
-            }
             case LoopKind::Rounded: {
-                const auto size = [&](const std::string& what, double mm) {
-                    result.dimensions.push_back({loop->id + "." + what, mm, mm});
-                };
                 if (const auto slot = exporter::slotSize(*loop)) {
-                    size("width", slot->width);
-                    size("length", slot->length);
                     sizes +=
                         format("%-7s slot     %.2f mm wide, %.2f mm long at (%.2f, %.2f), %s\n",
                                loop->id.c_str(), slot->width, slot->length, loop->centre.x,
                                loop->centre.y, fit.c_str());
+                    for (std::size_t i = 0; i < now.size(); ++i)
+                        if (!notes[i].empty())
+                            sizes += "        " + now[i].name + " " + notes[i] + "\n";
                     break;
                 }
-                std::size_t sides = 0, arcs = 0;
-                std::string lines;
-                for (std::size_t i = 0; i < loop->corners.size(); ++i) {
-                    const double radius = loop->arcs[i].radius;
-                    const bool arc = radius > 0.0;
-                    const auto what =
-                        (arc ? "radius" : "side") + std::to_string(++(arc ? arcs : sides));
-                    const double mm = arc ? radius : exporter::sideLength(*loop, i);
-                    size(what, mm);
-                    lines += format("        %s %.2f mm%s\n", what.c_str(), mm,
-                                    arc && !loop->arcs[i].outward ? " (inwards)" : "");
-                }
-                sizes += format("%-7s rounded  %zu sides, %zu arcs, %s\n", loop->id.c_str(), sides,
-                                arcs, fit.c_str()) +
+                const auto arcs = static_cast<std::size_t>(
+                    std::count_if(loop->arcs.begin(), loop->arcs.end(),
+                                  [](const exporter::ArcMm& arc) { return arc.radius > 0.0; }));
+                sizes += format("%-7s rounded  %zu sides, %zu arcs, %s\n", loop->id.c_str(),
+                                loop->corners.size() - arcs, arcs, fit.c_str()) +
                          "        (a side counts to where it would meet the next one without "
                          "the arc)\n" +
-                         lines;
+                         lines();
                 break;
             }
             case LoopKind::Traced:
@@ -148,8 +167,9 @@ Result convert(const hal::Frame& frame, const Options& options) {
                 break;
         }
     }
-    if (used != options.set.size())
-        return fail("--set names something that is not a circle of this part\n" + sizes);
+    for (const auto& [id, unused] : entered)
+        refused += "this part has no " + id + "\n";
+    if (!refused.empty()) return fail("--set: " + refused + "the sizes are\n" + sizes);
     if (a.cameraTiltDeg >= vision::kTiltWarningDeg)
         warn(format("the camera was tilted by about %.0f degrees: sizes read wrong",
                     a.cameraTiltDeg));

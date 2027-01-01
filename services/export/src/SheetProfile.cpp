@@ -312,14 +312,6 @@ bool contains(const Loop& loop, const PointMm& p) {
     return in;
 }
 
-/// How far an arc turns from a to b, in its own direction; 0 to 2 pi.
-double sweep(const ArcMm& arc, const PointMm& a, const PointMm& b) {
-    const double from = std::atan2(a.y - arc.centre.y, a.x - arc.centre.x);
-    const double to = std::atan2(b.y - arc.centre.y, b.x - arc.centre.x);
-    const double turn = arc.outward ? to - from : from - to;
-    return turn < 0.0 ? turn + 2.0 * kPi : turn;
-}
-
 /// The loop as short straight pieces, arcs at most 2 degrees each.
 Loop boundary(const ProfileLoop& loop) {
     Loop out;
@@ -418,6 +410,17 @@ ProfileLoop fitLoop(Loop traced, double mmPerPx, std::string id) {
 }
 
 }  // namespace
+
+double sweep(const ArcMm& arc, const PointMm& a, const PointMm& b) {
+    const double from = std::atan2(a.y - arc.centre.y, a.x - arc.centre.x);
+    const double to = std::atan2(b.y - arc.centre.y, b.x - arc.centre.x);
+    const double turn = arc.outward ? to - from : from - to;
+    return turn < 0.0 ? turn + 2.0 * kPi : turn;
+}
+
+void recentre(ProfileLoop& loop) {
+    if (loop.kind != LoopKind::Circle) loop.centre = areaCentre(boundary(loop)).centre;
+}
 
 std::string_view to_string(LoopKind kind) noexcept {
     switch (kind) {

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -367,6 +368,265 @@ void test_other_arcs() {
     assert(!exporter::profileProblem(p).empty());
 }
 
+double sizeOf(const exporter::ProfileLoop& loop, const std::string& name) {
+    for (const auto& size : exporter::namedSizes(loop))
+        if (size.name == name) return size.mm;
+    assert(false && "no such size");
+    return 0.0;
+}
+
+double direction(const exporter::ProfileLoop& loop, std::size_t i) {
+    const auto &a = loop.corners[i], &b = loop.corners[(i + 1) % loop.corners.size()];
+    return std::atan2(b.y - a.y, b.x - a.x);
+}
+
+exporter::ProfileLoop polygon(std::vector<exporter::PointMm> corners) {
+    return {"p", LoopKind::Polygon, {}, 0, std::move(corners)};
+}
+
+/// Caliper values win, and the rest of the outline follows in a way that can
+/// be worked out by hand.
+void test_entered_sizes() {
+    const auto near = [](double a, double b, double limit = 1e-5) {
+        return std::abs(a - b) < limit;
+    };
+    const auto at = [&](const exporter::PointMm& p, double x, double y) {
+        return near(p.x, x) && near(p.y, y);
+    };
+
+    // One side of a rectangle: still a rectangle, wider by half on each side.
+    auto p = polygon({{0, 0}, {30, 0}, {30, 20}, {0, 20}});
+    assert(exporter::enterSizes(p, {{"side1", 31}}).empty() && p.corrected);
+    assert(at(p.corners[0], -0.5, 0) && at(p.corners[1], 30.5, 0));
+    assert(at(p.corners[2], 30.5, 20) && at(p.corners[3], -0.5, 20));
+    assert(near(p.centre.x, 15) && near(p.centre.y, 10));
+
+    // A photo's rectangle is never quite one. With both long sides entered as
+    // equal, the short sides must become parallel, not the plate much lower.
+    p = polygon({{0, 0}, {30, 0}, {30.05, 20}, {0, 20}});
+    assert(exporter::enterSizes(p, {{"side1", 30.2}, {"side3", 30.2}}).empty());
+    assert(near(sizeOf(p, "side1"), 30.2) && near(sizeOf(p, "side3"), 30.2));
+    assert(near(sizeOf(p, "side2"), 20, 0.01) && near(sizeOf(p, "side4"), 20, 0.01));
+    assert(near(direction(p, 1) + kPi, direction(p, 3) + 2 * kPi, 1e-4));
+
+    // Nearly equal: a plate 16 high with these directions would meet both.
+    p = polygon({{0, 0}, {30, 0}, {30.05, 20}, {0, 20}});
+    assert(exporter::enterSizes(p, {{"side1", 30.2}, {"side3", 30.24}}).empty());
+    assert(near(sizeOf(p, "side2"), 20, 0.01) && near(sizeOf(p, "side4"), 20, 0.01));
+
+    // A right triangle with 3-4-5 entered from a wrong photo: all three sides.
+    p = polygon({{0, 0}, {39, 1}, {0, 30.5}});
+    assert(exporter::enterSizes(p, {{"side1", 40}, {"side2", 50}, {"side3", 30}}).empty());
+    assert(near(std::cos(direction(p, 0) - direction(p, 2)), 0.0, 1e-7));
+    // Sides that no triangle has.
+    const auto before = p.corners;
+    assert(!exporter::enterSizes(p, {{"side1", 40}, {"side2", 90}, {"side3", 30}}).empty());
+    assert(at(p.corners[1], before[1].x, before[1].y));  // left alone
+
+    // Rounded plate 30 x 20, r 4: a radius does not change a side, nor a side a
+    // radius. Corner at (30, 0) gets r 3, its centre moves to (27, 3).
+    exporter::ProfileLoop plate{"r", LoopKind::Rounded, {}, 0, {}};
+    plate.corners = {{4, 0}, {26, 0}, {30, 4}, {30, 16}, {26, 20}, {4, 20}, {0, 16}, {0, 4}};
+    plate.arcs = {{}, {{26, 4}, 4}, {}, {{26, 16}, 4}, {}, {{4, 16}, 4}, {}, {{4, 4}, 4}};
+    p = plate;
+    assert(exporter::enterSizes(p, {{"radius1", 3}}).empty());
+    assert(at(p.arcs[1].centre, 27, 3) && at(p.corners[1], 27, 0) && at(p.corners[2], 30, 3));
+    assert(near(sizeOf(p, "side1"), 30) && near(sizeOf(p, "side2"), 20));
+    assert(exporter::enterSizes(p, {{"side2", 21}}).empty());
+    assert(near(sizeOf(p, "side4"), 21) && near(sizeOf(p, "side1"), 30));
+    assert(near(sizeOf(p, "radius1"), 3) && near(sizeOf(p, "radius3"), 4));
+    assert_tangent(p);
+    assert_closed_solid(exporter::stepSheet({p, {}}, 2.0, {}));
+    // Corners with more radius than the short side has room for.
+    p = plate;
+    assert(!exporter::enterSizes(
+                p, {{"radius1", 11}, {"radius2", 11}, {"radius3", 11}, {"radius4", 11}})
+                .empty());
+
+    // A tab with one round end: its end is as round as the tab is wide.
+    exporter::ProfileLoop tab{"t", LoopKind::Rounded, {}, 0, {}};
+    tab.corners = {{0, 0}, {30, 0}, {30, 10}, {0, 10}};
+    tab.arcs = {{}, {{30, 5}, 5}, {}, {}};
+    p = tab;
+    assert(exporter::enterSizes(p, {{"side3", 11}}).empty());
+    assert(near(p.arcs[1].radius, 5.5) && near(sizeOf(p, "side1"), 30));
+    assert_tangent(p);
+    p = tab;
+    assert(exporter::enterSizes(p, {{"radius1", 5.5}}).empty());
+    assert(near(sizeOf(p, "side3"), 11));
+
+    // A shaft end with a flat 6 from the middle: a larger radius leaves the
+    // flat where it is, as good as, and both sizes can be entered together.
+    exporter::ProfileLoop flat{"d", LoopKind::Rounded, {}, 0, {{6, -8}, {6, 8}}};
+    flat.arcs = {{}, {{0, 0}, 10}};
+    p = flat;
+    assert(exporter::enterSizes(p, {{"radius1", 10.1}}).empty());
+    assert(at(p.arcs[1].centre, 0, 0) && near(sizeOf(p, "side1"), 2 * std::sqrt(66.01)));
+    p = flat;
+    assert(exporter::enterSizes(p, {{"radius1", 10.1}, {"side1", 16}}).empty());
+    assert(near(p.arcs[1].radius, 10.1) && near(sizeOf(p, "side1"), 16));
+    p = flat;
+    assert(!exporter::enterSizes(p, {{"radius1", 10}, {"side1", 21}}).empty());
+
+    // A slot keeps its middle and axis; the ends stay half circles.
+    exporter::ProfileLoop slot{"s", LoopKind::Rounded, {}, 0, {{0, 0}, {10, 0}, {10, 6}, {0, 6}}};
+    slot.arcs = {{}, {{10, 3}, 3}, {}, {{0, 3}, 3}};
+    p = slot;
+    assert(exporter::enterSizes(p, {{"width", 5}}).empty());
+    assert(near(sizeOf(p, "width"), 5) && near(sizeOf(p, "length"), 16));
+    assert(at(p.centre, 5, 3) && at(p.corners[0], -0.5, 0.5) && at(p.corners[1], 10.5, 0.5));
+    assert_tangent(p);
+    assert_closed_solid(exporter::stepSheet({p, {}}, 2.0, {}));
+    assert(exporter::enterSizes(p, {{"width", 17}}) == "s would be wider than long");
+
+    for (const double bad : {0.0, -1.0, std::nan("")})
+        assert(!exporter::enterSizes(p, {{"width", bad}}).empty());
+    assert(exporter::enterSizes(p, {{"side1", 5}}) == "s.side1 is not a size of this part");
+}
+
+/// Random plates with random corners, and sizes as calipers would read them on
+/// a part that differs from the photo by a few tenths. Judged only by what can
+/// be read off the result.
+void test_entered_sizes_on_random_parts() {
+    std::uint32_t state = 20270101;
+    const auto random = [&](double from, double to) {
+        state = state * 1664525u + 1013904223u;
+        return from + (to - from) * (state >> 8) / 16777216.0;
+    };
+    int parts = 0;
+    for (int round = 0; round < 400; ++round) {
+        // Sides touching an ellipse, in order: always a convex outline.
+        const int sides = 3 + static_cast<int>(random(0, 5));
+        std::vector<double> angle(static_cast<std::size_t>(sides));
+        std::vector<double> off(angle.size());
+        for (std::size_t i = 0; i < angle.size(); ++i) {
+            angle[i] = 2 * kPi * (static_cast<double>(i) + random(-0.15, 0.15)) / sides;
+            off[i] = random(18, 24);
+        }
+        const auto draw = [&](const std::vector<double>& turn, const std::vector<double>& away,
+                              const std::vector<double>& radius) {
+            exporter::ProfileLoop loop{"x", LoopKind::Rounded, {}, 0, {}};
+            const std::size_t n = turn.size();
+            for (std::size_t i = 0; i < n; ++i) {
+                const std::size_t j = (i + 1) % n;
+                // Centre at distance (away - radius) from both sides.
+                const double c1 = std::cos(turn[i]), s1 = std::sin(turn[i]);
+                const double c2 = std::cos(turn[j]), s2 = std::sin(turn[j]);
+                const double det = c1 * s2 - s1 * c2;
+                const double u = away[i] - radius[i], v = away[j] - radius[i];
+                const exporter::PointMm c{(u * s2 - v * s1) / det, (v * c1 - u * c2) / det};
+                if (radius[i] > 0.0) {
+                    loop.corners.push_back({c.x + radius[i] * c1, c.y + radius[i] * s1});
+                    loop.arcs.push_back({c, radius[i]});
+                    loop.corners.push_back({c.x + radius[i] * c2, c.y + radius[i] * s2});
+                } else {
+                    loop.corners.push_back(c);
+                }
+                loop.arcs.push_back({});
+            }
+            return loop;
+        };
+        std::vector<double> radius(angle.size());
+        for (auto& r : radius)
+            r = random(0, 1) < 0.3 ? 0.0 : random(1, 4);
+        const auto photo = draw(angle, off, radius);
+        if (!exporter::profileProblem({photo, {}}).empty()) continue;
+
+        auto trueTurn = angle;
+        auto trueOff = off;
+        auto trueRadius = radius;
+        for (std::size_t i = 0; i < angle.size(); ++i) {
+            trueTurn[i] += random(-0.004, 0.004);
+            trueOff[i] += random(-0.2, 0.2);
+            if (radius[i] > 0.0) trueRadius[i] += random(-0.2, 0.2);
+        }
+        const auto part = draw(trueTurn, trueOff, trueRadius);
+        if (!exporter::profileProblem({part, {}}).empty()) continue;
+        ++parts;
+
+        const auto all = exporter::namedSizes(part);
+        for (const double share : {0.0, 0.4, 1.0}) {  // one, some, all
+            std::map<std::string, double> sizes;
+            const auto pick = static_cast<std::size_t>(random(0, static_cast<double>(all.size())));
+            for (std::size_t i = 0; i < all.size(); ++i)
+                if (i == pick || random(0, 1) < share) sizes[all[i].name] = all[i].mm;
+            auto loop = photo;
+            const auto why = exporter::enterSizes(loop, sizes);
+            if (!why.empty()) std::printf("round %d: %s\n", round, why.c_str());
+            assert(why.empty());
+            for (const auto& [name, mm] : sizes)
+                assert(std::abs(sizeOf(loop, name) - mm) < 1e-6);
+            assert(exporter::profileProblem({loop, {}}).empty());
+            assert_tangent(loop);
+            double farthest = 0.0;
+            for (std::size_t i = 0; i < loop.corners.size(); ++i)
+                farthest = std::max(farthest, std::hypot(loop.corners[i].x - photo.corners[i].x,
+                                                         loop.corners[i].y - photo.corners[i].y));
+            assert(farthest < 6.0);
+            if (sizes.size() == 1)
+                for (std::size_t i = 0; i < loop.corners.size(); ++i)
+                    if (loop.arcs[i].radius == 0.0)
+                        assert(std::abs(std::remainder(direction(loop, i) - direction(photo, i),
+                                                       2 * kPi)) < 1e-9);
+        }
+    }
+    std::printf("  entered sizes: %d random parts\n", parts);
+    assert(parts > 300);
+}
+
+/// From the photo to the file: a rounded plate with a slot, where the calipers
+/// say something else than the picture shows.
+void test_entered_sizes_through_the_camera() {
+    SyntheticScene scene;
+    scene.addSquare(20, 150, 180);
+    scene.addRoundedRect(420, 240, 32 * 9, 22 * 9, 4 * 9, 0.3);
+    scene.addRoundedRect(420, 240, 14 * 9, 5 * 9, 2.5 * 9, 0.7, true);
+    capture::Options options;
+    options.thicknessMm = 3.0;
+    const auto plain = capture::convert(scene.frame(), options);
+    assert(plain.ok());
+    std::string wide, high;
+    for (const auto& d : plain.dimensions) {
+        if (d.id.starts_with("outer.side")) (d.mm > 27 ? wide : high) = d.id;
+        if (d.id.starts_with("outer.radius")) options.set[d.id] = 4.3;
+    }
+    options.set[wide] = 32.4;
+    options.set["hole1.width"] = 5.2;
+    options.set["hole1.length"] = 14.5;
+    const auto r = capture::convert(scene.frame(), options);
+    if (!r.ok()) std::printf("%s\n", r.error.c_str());
+    assert(r.ok() && r.report.find("WARNING") == std::string::npos);
+    int wides = 0;
+    for (std::size_t i = 0; i < r.dimensions.size(); ++i) {
+        const auto& d = r.dimensions[i];
+        assert(d.id == plain.dimensions[i].id && d.measuredMm == plain.dimensions[i].mm);
+        const auto given = options.set.find(d.id);
+        if (given != options.set.end())
+            assert(std::abs(d.mm - given->second) < 1e-6);
+        else if (d.mm > 27) {  // the other long side followed
+            assert(std::abs(d.mm - 32.4) < 0.15);
+            ++wides;
+        } else
+            assert(std::abs(d.mm - d.measuredMm) < 0.02);
+    }
+    assert(wides == 1);
+    assert_tangent(r.profile.outer);
+    assert_closed_solid(r.step);
+    // Each arc is one cylinder face with a circle above and below.
+    assert(count(r.step, ",2.600000000)") == 2 * 3);  // the slot's two ends
+    assert(count(r.step, ",4.300000000)") == 4 * 3);
+    assert(r.report.find("follows the entered sizes") != std::string::npos);
+
+    // The short side taken for the long one is done, but not silently.
+    options.set = {{high, 32.0}};
+    const auto odd = capture::convert(scene.frame(), options);
+    assert(odd.ok() && odd.report.find("is it the right one?") != std::string::npos);
+    options.set = {{"hole1.side1", 5.0}};
+    assert(capture::convert(scene.frame(), options).error.find("hole1.side1") != std::string::npos);
+    options.set = {{"hole1.width", 40.0}, {"hole1.length", 50.0}};
+    assert(capture::convert(scene.frame(), options).error.find("no solid") != std::string::npos);
+}
+
 void test_impossible_parts_are_refused() {
     const exporter::StepInfo info;
     exporter::SheetProfile plate;
@@ -439,6 +699,9 @@ void test_capture_files() {
 }  // namespace
 
 void test_capture_to_step() {
+    test_entered_sizes();
+    test_entered_sizes_on_random_parts();
+    test_entered_sizes_through_the_camera();
     test_example_plate_becomes_an_editable_solid();
     test_real_washer_photo();
     test_shapes_are_told_apart();
