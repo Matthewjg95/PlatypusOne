@@ -2,6 +2,7 @@
 # Depends only on the shared geometry types (layering rule).
 add_library(platypus_export STATIC
     src/OutlineExport.cpp
+    src/PositionEdit.cpp
     src/RoundedFit.cpp
     src/SheetProfile.cpp
     src/SizeEdit.cpp

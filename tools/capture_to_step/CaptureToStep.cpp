@@ -35,8 +35,9 @@ std::string format(const char* pattern, Args... args) {
     return buffer;
 }
 
-std::vector<exporter::ProfileLoop*> loopsOf(exporter::SheetProfile& profile) {
-    std::vector<exporter::ProfileLoop*> loops{&profile.outer};
+template <typename Profile>
+auto loopsOf(Profile& profile) {
+    std::vector loops{&profile.outer};
     for (auto& hole : profile.holes)
         loops.push_back(&hole);
     return loops;
@@ -78,19 +79,42 @@ Result convert(const hal::Frame& frame, const Options& options) {
             "it, by up to %.2f mm\n",
             100.0 * rim.share, rim.largestShiftPx * a.mmPerPixel);
     const auto warn = [&](const std::string& line) { warnings += "WARNING: " + line + "\n"; };
+    const auto surprising = [](double mm, double before) {
+        return std::abs(mm - before) > std::max(kSurprisingMm, kSurprisingShare * before);
+    };
+    const auto ask = [&](const std::string& id, double mm, double before) {
+        warn(
+            format("%s was entered as %.2f mm but the photo says %.2f mm: is it the "
+                   "right one?",
+                   id.c_str(), mm, before));
+    };
     std::map<std::string, std::map<std::string, double>> entered;
+    std::map<std::string, double> places;
     for (const auto& [id, mm] : options.set) {
+        if (id.find('-') != std::string::npos) {
+            places[id] = mm;
+            continue;
+        }
         const auto dot = id.find('.');
         entered[id.substr(0, dot)][dot == std::string::npos ? "" : id.substr(dot + 1)] = mm;
     }
     std::string refused;
-    for (auto* loop : loopsOf(result.profile)) {
-        const std::string fit = format("fit rms %.2f mm, worst %.2f mm", loop->rmsMm, loop->maxMm);
-        const auto photo = exporter::namedSizes(*loop);
-        const auto given = entered.extract(loop->id);
-        if (given)
+    const auto photoProfile = result.profile;
+    const auto known = entered;  // enterSizes() first for all: a distance counts from the new side
+    for (auto* loop : loopsOf(result.profile))
+        if (const auto given = entered.extract(loop->id))
             if (const auto why = exporter::enterSizes(*loop, given.mapped()); !why.empty())
                 refused += why + "\n";
+    if (refused.empty())
+        if (const auto why = exporter::enterDistances(result.profile, places); !why.empty())
+            refused += why + "\n";
+
+    const auto photoLoops = loopsOf(photoProfile);
+    auto photoLoop = photoLoops.begin();
+    for (auto* loop : loopsOf(result.profile)) {
+        const std::string fit = format("fit rms %.2f mm, worst %.2f mm", loop->rmsMm, loop->maxMm);
+        const auto photo = exporter::namedSizes(**photoLoop++);
+        const auto given = known.find(loop->id);
 
         // What a size was before, when it is no longer what the photo says.
         const auto now = exporter::namedSizes(*loop);
@@ -100,13 +124,9 @@ Result convert(const hal::Frame& frame, const Options& options) {
             const auto id = name.empty() ? loop->id : loop->id + "." + name;
             const double before = photo[i].mm;
             result.dimensions.push_back({id, mm, before});
-            if (given && given.mapped().contains(name)) {
+            if (given != known.end() && given->second.contains(name)) {
                 notes[i] = format("entered by hand; the photo says %.2f mm", before);
-                if (std::abs(mm - before) > std::max(kSurprisingMm, kSurprisingShare * before))
-                    warn(
-                        format("%s was entered as %.2f mm but the photo says %.2f mm: is it the "
-                               "right one?",
-                               id.c_str(), mm, before));
+                if (surprising(mm, before)) ask(id, mm, before);
             } else if (std::abs(mm - before) >= 0.005) {
                 notes[i] = format("follows the entered sizes; the photo says %.2f mm", before);
             }
@@ -167,6 +187,45 @@ Result convert(const hal::Frame& frame, const Options& options) {
                 break;
         }
     }
+    const auto before = exporter::namedDistances(photoProfile);
+    const auto after = exporter::namedDistances(result.profile);
+    for (std::size_t i = 0; i < after.size(); ++i)
+        result.distances.push_back({after[i].name, after[i].mm, before[i].mm});
+    if (!after.empty()) {
+        sizes += "distances from the middle of a hole, in mm (enter one with --set " +
+                 after.front().name + "=MM)\n";
+        std::string from;
+        for (const auto& [id, mm] : after) {
+            const auto dash = id.find('-');
+            const auto hole = id.substr(0, dash);
+            if (hole == from)
+                sizes += ", ";
+            else
+                sizes += (from.empty() ? "" : "\n") + format("%-7s to ", hole.c_str());
+            from = hole;
+            sizes += id.substr(dash + 1) + format(" %.2f", mm);
+        }
+        sizes += "\n";
+    }
+    if (refused.empty()) {
+        for (const auto& [id, mm] : places) {
+            const double photo = exporter::distanceOf(photoProfile, id).value_or(0.0);
+            const double got = exporter::distanceOf(result.profile, id).value_or(0.0);
+            sizes += id + format(" %.2f mm, entered by hand; the photo says %.2f mm", mm, photo) +
+                     (std::abs(got - mm) < 0.005
+                          ? ""
+                          : format("; the others entered make it %.2f mm, which is used", got)) +
+                     "\n";
+            if (surprising(mm, photo)) ask(id, mm, photo);
+        }
+        for (std::size_t i = 0; i < photoProfile.holes.size(); ++i) {
+            const auto &p = photoProfile.holes[i].centre, &q = result.profile.holes[i].centre;
+            const double moved = std::hypot(q.x - p.x, q.y - p.y);
+            if (moved >= 0.005)
+                sizes += photoProfile.holes[i].id +
+                         format(" was moved by %.2f mm to meet the entered distances\n", moved);
+        }
+    }
     for (const auto& [id, unused] : entered)
         refused += "this part has no " + id + "\n";
     if (!refused.empty()) return fail("--set: " + refused + "the sizes are\n" + sizes);
@@ -176,7 +235,11 @@ Result convert(const hal::Frame& frame, const Options& options) {
 
     std::string errors;
     std::size_t compared = 0;
-    for (const auto& d : result.dimensions) {
+    auto measured = result.dimensions;
+    for (const auto& [id, mm] : options.truth)
+        if (const auto photo = exporter::distanceOf(photoProfile, id))
+            measured.push_back({id, *photo, *photo});
+    for (const auto& d : measured) {
         const auto truth = options.truth.find(d.id);
         if (truth == options.truth.end()) continue;
         ++compared;

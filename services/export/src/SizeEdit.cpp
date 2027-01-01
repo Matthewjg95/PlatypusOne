@@ -16,6 +16,7 @@
 // entered sizes ask for is used. Two opposite sides, both entered, show why
 // that matters: the photo has them parallel to 0.1 degrees, and with fixed
 // directions only a plate of a very different height could meet both.
+#include "LeastChange.hpp"
 #include "RoundedFit.hpp"
 
 #include <algorithm>
@@ -279,35 +280,6 @@ class Editor {
             if (!(std::abs(mm - t.mm) < kGoodMm)) return std::nullopt;
         }
         return out;
-    }
-
-    /// Solves a x = b for a symmetric positive matrix; empty when a condition
-    /// says nothing new.
-    static Row solveSymmetric(std::vector<Row> a, Row b) {
-        const std::size_t n = b.size();
-        for (std::size_t i = 0; i < n; ++i) {
-            const double whole = a[i][i];
-            for (std::size_t k = 0; k < i; ++k)
-                a[i][i] -= a[i][k] * a[i][k];
-            if (!(a[i][i] > 1e-12 * std::max(whole, 1e-6))) return {};
-            a[i][i] = std::sqrt(a[i][i]);
-            for (std::size_t j = i + 1; j < n; ++j) {
-                for (std::size_t k = 0; k < i; ++k)
-                    a[j][i] -= a[j][k] * a[i][k];
-                a[j][i] /= a[i][i];
-            }
-        }
-        for (std::size_t i = 0; i < n; ++i) {
-            for (std::size_t k = 0; k < i; ++k)
-                b[i] -= a[i][k] * b[k];
-            b[i] /= a[i][i];
-        }
-        for (std::size_t i = n; i-- > 0;) {
-            for (std::size_t k = i + 1; k < n; ++k)
-                b[i] -= a[k][i] * b[k];
-            b[i] /= a[i][i];
-        }
-        return b;
     }
 
     const ProfileLoop& loop_;

@@ -627,6 +627,252 @@ void test_entered_sizes_through_the_camera() {
     assert(capture::convert(scene.frame(), options).error.find("no solid") != std::string::npos);
 }
 
+/// Distances between holes and to sides, in cases worked out by hand.
+void test_entered_distances() {
+    const auto near = [](double a, double b, double limit = 1e-6) {
+        return std::abs(a - b) < limit;
+    };
+    const auto at = [&](const exporter::ProfileLoop& hole, double x, double y) {
+        return near(hole.centre.x, x) && near(hole.centre.y, y);
+    };
+    const auto hole = [](const char* id, double x, double y, double d) {
+        return exporter::ProfileLoop{id, LoopKind::Circle, {x, y}, d, {}};
+    };
+    // 40 x 30: side1 below, side2 right, side3 above, side4 left.
+    exporter::SheetProfile plate;
+    plate.outer = polygon({{0, 0}, {40, 0}, {40, 30}, {0, 30}});
+    plate.outer.id = "outer";
+    plate.holes = {hole("hole1", 10, 10, 4), hole("hole2", 30, 10, 4), hole("hole3", 30, 25, 2)};
+    assert(near(*exporter::distanceOf(plate, "hole1-hole3"), 25));
+    assert(near(*exporter::distanceOf(plate, "outer.side3-hole1"), 20));
+    assert(near(*exporter::distanceOf(plate, "hole1-hole2.wall"), 16));
+    assert(near(*exporter::distanceOf(plate, "hole3-outer.side2.wall"), 9));
+    assert(exporter::namedDistances(plate).size() == 3 * 4 + 3);
+
+    // To a side: this hole only, square to the side.
+    auto p = plate;
+    assert(exporter::enterDistances(p, {{"hole1-outer.side4", 11}}).empty());
+    assert(at(p.holes[0], 11, 10) && at(p.holes[1], 30, 10) && at(p.holes[2], 30, 25));
+    // Between holes: both by half; the other way round and as a wall is the same.
+    for (const auto& [id, mm] : std::map<std::string, double>{
+             {"hole1-hole2", 21}, {"hole2-hole1", 21}, {"hole2-hole1.wall", 17}}) {
+        p = plate;
+        assert(exporter::enterDistances(p, {{id, mm}}).empty());
+        assert(at(p.holes[0], 9.5, 10) && at(p.holes[1], 30.5, 10) && at(p.holes[2], 30, 25));
+    }
+    // Held by a side, only the other one can move.
+    p = plate;
+    assert(exporter::enterDistances(p, {{"hole1-outer.side4", 10}, {"hole1-hole2", 21}}).empty());
+    assert(at(p.holes[0], 10, 10) && at(p.holes[1], 31, 10));
+    // The 15-20-25 triangle 1 % larger: still a right angle, its middle stays.
+    p = plate;
+    assert(exporter::enterDistances(
+               p, {{"hole1-hole2", 20.2}, {"hole2-hole3", 15.15}, {"hole1-hole3", 25.25}})
+               .empty());
+    const auto &a = p.holes[0].centre, &b = p.holes[1].centre, &c = p.holes[2].centre;
+    assert(near((a.x - b.x) * (c.x - b.x) + (a.y - b.y) * (c.y - b.y), 0.0, 1e-5));
+    assert(near(a.x + b.x + c.x, 70) && near(a.y + b.y + c.y, 45));
+    assert(near(p.outer.corners[2].x, 40) && p.holes[2].diameter == 2);
+
+    // Contradictions are refused and nothing moves.
+    p = plate;
+    auto why =
+        exporter::enterDistances(p, {{"hole1-outer.side2", 30.1}, {"hole1-outer.side4", 10}});
+    assert(why.find("hole1-outer.side4 = 10.00 mm") == 0);
+    assert(why.find("they make it 9.90 mm") != std::string::npos);
+    assert(!exporter::enterDistances(
+                p, {{"hole1-hole2", 20}, {"hole2-hole3", 15}, {"hole1-hole3", 36}})
+                .empty());
+    assert(at(p.holes[0], 10, 10) && at(p.holes[1], 30, 10) && at(p.holes[2], 30, 25));
+    // Both ends of a row that do agree are fine.
+    assert(
+        exporter::enterDistances(p, {{"hole1-outer.side2", 28}, {"hole1-outer.side4", 12}}).empty());
+    assert(at(p.holes[0], 12, 10));
+    // Calipers never agree to the last digit: within 0.03 mm it is no contradiction,
+    // and the hole does not slide along the sides to make it exact.
+    p = plate;
+    p.outer.corners[2].x = 40.05;
+    why = exporter::enterDistances(p, {{"hole1-outer.side2", 30}, {"hole1-outer.side4", 10}});
+    assert(why.empty());
+    assert(std::hypot(p.holes[0].centre.x - 10, p.holes[0].centre.y - 10) < 0.03);
+    // Sides that are nearly parallel: not met somewhere far along the plate.
+    p = plate;
+    p.outer.corners[2].x = 40.05;
+    why = exporter::enterDistances(p, {{"hole1-outer.side2", 30}, {"hole1-outer.side4", 9.9}});
+    assert(why.find("does not fit") != std::string::npos && at(p.holes[0], 10, 10));
+
+    // Three holes in a row with both pitches and the whole: only a straight row
+    // meets that, and the photo has the middle one 0.05 mm beside it.
+    p = plate;
+    p.holes = {hole("hole1", 10, 10, 4), hole("hole2", 20, 10.05, 4), hole("hole3", 30, 10, 4)};
+    assert(exporter::enterDistances(
+               p, {{"hole1-hole2", 10.1}, {"hole2-hole3", 10.1}, {"hole1-hole3", 20.2}})
+               .empty());
+    assert(near(*exporter::distanceOf(p, "hole1-hole2"), 10.1, 0.03));
+    assert(near(*exporter::distanceOf(p, "hole2-hole3"), 10.1, 0.03));
+    assert(near(*exporter::distanceOf(p, "hole1-hole3"), 20.2, 0.03));
+
+    // A bore in a round part: on its middle, or refused where the photo cannot
+    // tell the direction.
+    exporter::SheetProfile washer{hole("outer", 10, 10, 20), {hole("hole1", 10.03, 9.96, 8)}};
+    p = washer;
+    assert(exporter::enterDistances(p, {{"hole1-outer", 0}}).empty() && at(p.holes[0], 10, 10));
+    p = washer;
+    assert(exporter::enterDistances(p, {{"hole1-outer", 0.5}}).find("direction") !=
+           std::string::npos);
+    washer.holes[0].centre = {13, 14};
+    assert(exporter::enterDistances(washer, {{"hole1-outer", 5.5}}).empty());
+    assert(at(washer.holes[0], 13.3, 14.4));
+
+    // An L: the hole lies behind the line of the short side at the inside corner.
+    p.outer = polygon({{0, 0}, {40, 0}, {40, 10}, {10, 10}, {10, 30}, {0, 30}});
+    p.outer.id = "outer";
+    p.holes = {hole("hole1", 5, 20, 4)};
+    assert(exporter::enterDistances(p, {{"hole1-outer.side3", 11}}).empty());
+    assert(at(p.holes[0], 5, 21));
+
+    // A slot moves as a whole.
+    exporter::ProfileLoop slot{
+        "hole1", LoopKind::Rounded, {15, 13}, 0, {{10, 10}, {20, 10}, {20, 16}, {10, 16}}};
+    slot.arcs = {{}, {{20, 13}, 3}, {}, {{10, 13}, 3}};
+    p = plate;
+    p.holes = {slot};
+    assert(exporter::enterDistances(p, {{"hole1-outer.side1", 14}}).empty());
+    assert(at(p.holes[0], 15, 14) && near(p.holes[0].corners[2].y, 17));
+    assert(near(p.holes[0].arcs[1].centre.y, 14) && near(sizeOf(p.holes[0], "width"), 6));
+    assert_closed_solid(exporter::stepSheet(p, 2.0, {}));
+    assert(!exporter::enterDistances(p, {{"hole1-outer.side1.wall", 9}}).empty());
+
+    // What cannot be meant.
+    for (const char* id : {"hole1-hole9", "hole1-outer.side5", "hole1-outer", "hole1-hole1",
+                           "outer-outer.side1", "hole1-", "-", "", "hole1-outer.wall",
+                           "hole1-outer.side1.wall.wall", "hole1-hole2-hole3"}) {
+        p = plate;
+        assert(!exporter::distanceOf(p, id) && !exporter::enterDistances(p, {{id, 5}}).empty());
+    }
+    for (const double bad : {0.0, -1.0, std::nan(""), std::numeric_limits<double>::infinity()})
+        assert(!exporter::enterDistances(p, {{"hole1-hole2", bad}}).empty());
+    p.holes[0] = polygon({{5, 5}, {10, 5}, {10, 10}, {5, 10}});
+    p.holes[0].id = "hole1";
+    assert(exporter::enterDistances(p, {{"hole1-hole2", 20}}).find("no middle") !=
+           std::string::npos);
+    assert(exporter::enterDistances(p, {}).empty());
+}
+
+/// Random hole patterns, measured on a part whose holes are up to 0.3 mm from
+/// where the photo has them. The part itself meets every distance, so the
+/// result may never have moved the holes more than that: an independent check
+/// that the change is the least one.
+void test_entered_distances_on_random_parts() {
+    std::uint32_t state = 20270102;
+    const auto random = [&](double from, double to) {
+        state = state * 1664525u + 1013904223u;
+        return from + (to - from) * (state >> 8) / 16777216.0;
+    };
+    int parts = 0, entered = 0, contradictions = 0, exact = 0;
+    for (int round = 0; round < 400; ++round) {
+        exporter::SheetProfile photo;
+        const auto corner = [&](double x, double y) {
+            return exporter::PointMm{x + random(-3, 3), y + random(-3, 3)};
+        };
+        photo.outer = polygon({corner(0, 0), corner(60, 0), corner(60, 40), corner(0, 40)});
+        photo.outer.id = "outer";
+        const int holes = 1 + static_cast<int>(random(0, 5));
+        for (int i = 0; i < holes; ++i)
+            photo.holes.push_back({"hole" + std::to_string(i + 1),
+                                   LoopKind::Circle,
+                                   {10 + 9.0 * i + random(-2, 2), random(10, 30)},
+                                   random(2, 5),
+                                   {}});
+        auto part = photo;
+        double away = 0.0;
+        for (auto& h : part.holes) {
+            const double x = random(-0.2, 0.2), y = random(-0.2, 0.2);
+            h.centre.x += x;
+            h.centre.y += y;
+            away += x * x + y * y;
+        }
+        const auto all = exporter::namedDistances(part);
+        for (const double share : {0.0, 0.3, 1.0}) {  // one, some, all
+            std::map<std::string, double> given;
+            const auto pick = static_cast<std::size_t>(random(0, static_cast<double>(all.size())));
+            for (std::size_t i = 0; i < all.size(); ++i)
+                if (i == pick || random(0, 1) < share) given[all[i].name] = all[i].mm;
+            auto result = photo;
+            const auto why = exporter::enterDistances(result, given);
+            if (!why.empty()) std::fprintf(stderr, "round %d: %s\n", round, why.c_str());
+            assert(why.empty());
+            ++parts;
+            entered += static_cast<int>(given.size());
+            for (const auto& [id, mm] : given) {
+                const double off = std::abs(*exporter::distanceOf(result, id) - mm);
+                assert(off <= 0.03 + 1e-9 && (given.size() > 1 || off < 1e-6));
+                exact += off < 1e-6;
+            }
+            double moved = 0.0;
+            for (std::size_t i = 0; i < photo.holes.size(); ++i)
+                moved += std::pow(result.holes[i].centre.x - photo.holes[i].centre.x, 2) +
+                         std::pow(result.holes[i].centre.y - photo.holes[i].centre.y, 2);
+            assert(std::sqrt(moved) <= std::sqrt(away) + 0.01);
+            if (share == 1.0) {
+                // All of them place every hole: one distance read wrong must show.
+                given[all[pick].name] += 0.5;
+                auto wrong = photo;
+                assert(!exporter::enterDistances(wrong, given).empty());
+                ++contradictions;
+            }
+        }
+    }
+    std::printf("  entered distances: %d cases, %d distances (%d exact), %d contradictions "
+                "refused\n",
+                parts, entered, exact, contradictions);
+}
+
+/// From the photo to the file: sizes keep what they are, and the distances
+/// count from the sides as they were entered, not as the photo has them.
+void test_entered_distances_through_the_camera() {
+    capture::Options options;
+    const auto frame = capture::examplePlate(options);
+    options.truth["hole1-hole2"] = std::hypot(12.0, 15.0);
+    options.truth["hole5-hole1.wall"] = std::hypot(12.0, 15.0) - 6.0 - 2.25;
+    const auto plain = capture::convert(frame, options);
+    assert(plain.ok() && plain.worstErrorMm < 0.05 && plain.distances.size() == 5 * 4 + 10);
+    assert(plain.report.find("size error hole5-hole1.wall") != std::string::npos);
+
+    options.set = {{"outer.side1", 34.4},       {"hole1", 12.1},
+                   {"hole1-outer.side2", 17.2}, {"hole1-outer.side1", 20.1},
+                   {"hole1-hole2", 19.3},       {"hole3-hole1.wall", 11.0}};
+    const auto r = capture::convert(frame, options);
+    if (!r.ok()) std::printf("%s\n", r.error.c_str());
+    assert(r.ok() && r.report.find("WARNING") == std::string::npos);
+    for (const auto& [id, mm] : options.set)
+        if (id.find('-') != std::string::npos)
+            assert(std::abs(*exporter::distanceOf(r.profile, id) - mm) < 1e-6);
+    // The same without the distances: every size is the same to the last digit.
+    auto sizesOnly = options;
+    std::erase_if(sizesOnly.set,
+                  [](const auto& s) { return s.first.find('-') != std::string::npos; });
+    const auto sized = capture::convert(frame, sizesOnly);
+    assert(sized.ok() && sizesOnly.set.size() == 2);
+    for (std::size_t i = 0; i < r.dimensions.size(); ++i) {
+        assert(r.dimensions[i].mm == sized.dimensions[i].mm);
+        assert(r.dimensions[i].measuredMm == plain.dimensions[i].mm);
+    }
+    for (std::size_t i = 0; i < r.distances.size(); ++i)
+        assert(r.distances[i].measuredMm == plain.distances[i].mm);
+    assert(r.report.find("hole1-outer.side1 20.10 mm, entered by hand") != std::string::npos);
+    assert(r.report.find("hole4 was moved") == std::string::npos);
+    assert_closed_solid(r.step);
+
+    options.set = {{"hole2-hole3", 24.0}};  // the long way across taken for the short one
+    assert(capture::convert(frame, options).report.find("is it the right one?") !=
+           std::string::npos);
+    options.set = {{"hole1-outer.side1", 20.0}, {"hole1-outer.side3", 20.3}};
+    assert(capture::convert(frame, options).error.find("does not fit") != std::string::npos);
+    options.set = {{"hole2-outer.side4", 1.0}};  // through the edge
+    assert(capture::convert(frame, options).error.find("no solid") != std::string::npos);
+}
+
 void test_impossible_parts_are_refused() {
     const exporter::StepInfo info;
     exporter::SheetProfile plate;
@@ -702,6 +948,9 @@ void test_capture_to_step() {
     test_entered_sizes();
     test_entered_sizes_on_random_parts();
     test_entered_sizes_through_the_camera();
+    test_entered_distances();
+    test_entered_distances_on_random_parts();
+    test_entered_distances_through_the_camera();
     test_example_plate_becomes_an_editable_solid();
     test_real_washer_photo();
     test_shapes_are_told_apart();

@@ -99,6 +99,31 @@ struct NamedSize {
 /// alone), or empty.
 [[nodiscard]] std::string enterSizes(ProfileLoop& loop, const std::map<std::string, double>& sizes);
 
+/// A distance that says where a hole is, by id; nothing when the part has no
+/// such distance. The middle of a round hole or a slot, and square to a side:
+///
+///   hole1-hole2        middle to middle
+///   hole1-outer.side2  middle to the line of that side
+///   hole1-outer        middle to the middle of a round or slotted part
+///   hole1-hole2.wall, hole1-outer.side2.wall   what calipers read between the
+///                      edges, round holes only
+///
+/// Either end may come first.
+[[nodiscard]] std::optional<double> distanceOf(const SheetProfile& profile, const std::string& id);
+
+/// Every middle-to-middle and middle-to-side distance, each once.
+[[nodiscard]] std::vector<NamedSize> namedDistances(const SheetProfile& profile);
+
+/// Moves the holes to the distances a person measured, by id. Holes keep size
+/// and direction, the outer outline stays, and the holes move as little as
+/// possible in sum: one distance to a side moves a hole square to that side, one
+/// between two holes moves both by half. Enter sizes first. Distances that
+/// contradict each other are refused, not averaged; one that the others already
+/// give to 0.03 mm (calipers) is accepted and changes nothing. Returns why it is not possible (the profile is
+/// then left alone), or empty.
+[[nodiscard]] std::string enterDistances(SheetProfile& profile,
+                                         const std::map<std::string, double>& distances);
+
 /// Why this profile cannot become a solid (crossing sides, a hole that leaves
 /// the part or meets another), or empty when it can.
 [[nodiscard]] std::string profileProblem(const SheetProfile& profile);

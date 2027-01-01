@@ -15,6 +15,7 @@ struct Options {
     double referenceMm = 20.0;
     /// Sizes a person measured, by dimension id ("hole1", "outer.side1"); used
     /// instead of the photo's. The rest of that outline follows (enterSizes).
+    /// Also distances that place a hole ("hole1-outer.side2"); see distanceOf().
     std::map<std::string, double> set;
     /// Known sizes to compare with, by dimension id. Never changes the part.
     std::map<std::string, double> truth;
@@ -34,6 +35,7 @@ struct Result {
     std::string error;  ///< empty on success
     exporter::SheetProfile profile;
     std::vector<Dimension> dimensions;
+    std::vector<Dimension> distances;  ///< "hole1-hole2", "hole1-outer.side1": where holes are
     std::string step;
     std::string report;         ///< for a person: sizes, fit, warnings, size error
     double rimShare = 0.0;      ///< part of the outer edge moved beyond a glint

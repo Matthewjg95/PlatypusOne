@@ -14,7 +14,7 @@ from above, as for every Scout capture.
 | Option | Meaning |
 |---|---|
 | `--thickness MM` | Required. A photo from above does not show it |
-| `--set hole1=8.71` | A size measured with calipers; replaces the photo's value. Any size of the report: `outer.side1`, `outer.radius2`, `hole1.width`. Repeat for more |
+| `--set hole1=8.71` | A size measured with calipers; replaces the photo's value. Any size of the report: `outer.side1`, `outer.radius2`, `hole1.width`, or a distance: `hole1-outer.side2`. Repeat for more |
 | `--truth outer=19.12` | Prints the size error of the photo. Does not change the part |
 | `--reference-mm MM` | Side of the square, if it is not 20 mm |
 | `--as-traced` | Does not look for the edge beyond a glint (see below) |
@@ -52,7 +52,7 @@ round still reads as a circle; 1 of 128 drawn ovals came out as a plate with fou
   as 32.4 mm: the plate stays a rectangle, and the opposite side grows by the same amount.
 - Smooth joints stay smooth. A tab with a round end gets a rounder end when it gets wider.
 - Everything moves as little as possible, so a plate grows to both sides of its middle. Holes stay
-  where the photo shows them.
+  where the photo shows them, unless a distance says otherwise (below).
 - Only if the entered sizes cannot be met that way do radii change, and only then directions: with
   both long sides entered as 32.4 mm the short sides become parallel.
 - A slot keeps its middle and its axis.
@@ -60,7 +60,35 @@ round still reads as a circle; 1 of 128 drawn ovals came out as a plate with fou
 The report marks each size that was entered, and each that followed. Sizes that do not fit together
 are refused, not averaged. A value more than 1 mm and 10 % away from the photo gives a warning,
 because it is probably meant for another side. An outline that came through as short straight pieces
-has no sizes to enter. Positions, such as the distance from a hole to an edge, cannot be entered yet.
+has no sizes to enter.
+
+## Entering where a hole is
+
+| `--set` | Measured |
+|---|---|
+| `hole1-outer.side2=17.2` | middle of the hole square to that side |
+| `hole1-hole2=24` | middle to middle |
+| `hole1-hole2.wall=11` | the material between two round holes, as calipers read it |
+| `hole1-outer.side2.wall=9` | the material between a round hole and a side |
+| `hole1-outer=0` | the bore is in the middle of a round part |
+
+The report lists every middle-to-middle and middle-to-side distance under these names. `.wall` uses
+the diameters of the report, so enter those too if they are off.
+
+- Distances move holes only. All sizes and the outline stay, and an entered side counts where
+  `--set` put it, not where the photo had it.
+- The holes move as little as possible together. One distance to a side moves one hole, square to
+  that side; a distance between two holes moves both by half, unless something else holds one.
+  The report says how far each hole moved.
+- Distances that contradict each other are refused, and the message names the one that does not fit
+  and what the others make of it. Within 0.03 mm (assumed: usual calipers) it is no contradiction;
+  then the others count and the report says so.
+- Only round holes and slots have a middle to measure from. Other holes stay where they are, slots
+  keep their direction, and along the axis of a slotted part nothing but its middle can be used.
+
+Why this matters: in the one real photo (`scan-0053`) the bore of the washer reads 0.52 mm off the
+middle, more than any size is off. Nobody measured how central the real bore is. Checked on
+worked-out cases and 1200 random sets of distances, not on a part with measured hole positions.
 
 ## How exact
 
