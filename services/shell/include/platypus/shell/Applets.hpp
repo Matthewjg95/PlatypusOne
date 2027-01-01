@@ -8,7 +8,11 @@
 
 #include <platypus/appfw/AppRegistry.hpp>
 #include <platypus/appfw/IApp.hpp>
+#include <platypus/hal/tof/ITofSource.hpp>
 
+#include <chrono>
+#include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -46,19 +50,41 @@ class PreviewApplet final : public appfw::IApp {
 
 inline constexpr const char* kShellVersion = "0.1.0";
 
-/// Device status from the board in the context: shell version, display,
-/// board, camera, and the hardware the shell does not read yet (#50).
+/// One line of the SYSTEM screen. Good is only ever something received now.
+struct StatusRow {
+    enum class Level { Good, Warn, Info };
+    std::string label;
+    std::string value;
+    Level level = Level::Info;
+};
+
+/// The TOF, IMU and TRIGGER lines for what the sensor stream says at `now`.
+/// An old sample is never shown as a current value.
+[[nodiscard]] std::vector<StatusRow> sensorRows(const hal::tof::TofSnapshot& snap,
+                                                std::chrono::steady_clock::time_point now);
+
+/// Device status: shell version, display, board and camera from the context,
+/// and the ToF, IMU and trigger live from the sensor stream. Like the depth
+/// view it holds the stream only while it is open. Without a stream (`tof`
+/// null) the lines say so. The battery has no gauge yet (#50).
 class SystemApplet final : public appfw::IApp {
    public:
-    explicit SystemApplet(appfw::AppManifest manifest);
+    explicit SystemApplet(appfw::AppManifest manifest, hal::tof::ITofSource* tof = nullptr);
+    ~SystemApplet() override;
     [[nodiscard]] const appfw::AppManifest& manifest() const noexcept override { return manifest_; }
-    void onStart(appfw::AppContext&) override {}
-    void onStop() override {}
+    void onStart(appfw::AppContext&) override;
+    void onStop() override;
     void onFrame(appfw::AppContext& ctx, std::chrono::milliseconds dt) override;
 
    private:
     appfw::AppManifest manifest_;
+    hal::tof::ITofSource* tof_;
+    bool holding_ = false;
 };
+
+/// The SYSTEM applet on this sensor stream, for a host to provide. The source
+/// must outlive the applet.
+[[nodiscard]] std::unique_ptr<appfw::IApp> makeSystemApplet(hal::tof::ITofSource* tof);
 
 /// Registers every standard card: the given factories where a host provides
 /// the real applet, a PreviewApplet otherwise, and the SystemApplet.

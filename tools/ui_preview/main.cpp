@@ -384,31 +384,33 @@ int renderShellDemo(const std::string& outDir) {
     hal::tof::FakeTofSource tof;
     const auto camW = kiosk::SceneCamera::kMode.width, camH = kiosk::SceneCamera::kMode.height;
     appfw::AppRegistry registry;
-    shell::registerStandardApplets(registry,
-                                   {{shell::ids::kScout,
-                                     [&]() -> std::unique_ptr<appfw::IApp> {
-                                         kiosk::ScoutDeps d;
-                                         d.camera = &camera;
-                                         d.camW = camW;
-                                         d.camH = camH;
-                                         d.captures = &captures;
-                                         d.sessions = &sessions;
-                                         d.spec = vision::CalibrationSpec{20.0};
-                                         d.device = "synthetic";
-                                         d.tof = &tof;
-                                         return std::make_unique<kiosk::ScoutApplet>(std::move(d));
-                                     }},
-                                    {shell::ids::kDepth, [&]() -> std::unique_ptr<appfw::IApp> {
-                                         kiosk::DepthDeps d;
-                                         d.camera = &camera;
-                                         d.camW = camW;
-                                         d.camH = camH;
-                                         d.tof = &tof;
-                                         d.captures = &captures;
-                                         d.spec = vision::CalibrationSpec{20.0};
-                                         d.device = "synthetic";
-                                         return std::make_unique<kiosk::DepthApplet>(std::move(d));
-                                     }}});
+    shell::registerStandardApplets(
+        registry, {{shell::ids::kScout,
+                    [&]() -> std::unique_ptr<appfw::IApp> {
+                        kiosk::ScoutDeps d;
+                        d.camera = &camera;
+                        d.camW = camW;
+                        d.camH = camH;
+                        d.captures = &captures;
+                        d.sessions = &sessions;
+                        d.spec = vision::CalibrationSpec{20.0};
+                        d.device = "synthetic";
+                        d.tof = &tof;
+                        return std::make_unique<kiosk::ScoutApplet>(std::move(d));
+                    }},
+                   {shell::ids::kDepth,
+                    [&]() -> std::unique_ptr<appfw::IApp> {
+                        kiosk::DepthDeps d;
+                        d.camera = &camera;
+                        d.camW = camW;
+                        d.camH = camH;
+                        d.tof = &tof;
+                        d.captures = &captures;
+                        d.spec = vision::CalibrationSpec{20.0};
+                        d.device = "synthetic";
+                        return std::make_unique<kiosk::DepthApplet>(std::move(d));
+                    }},
+                   {shell::ids::kSystem, [&] { return shell::makeSystemApplet(&tof); }}});
     shell::Shell sh(registry, appfw::AppContext{board, r, projects, {}});
     const auto shot = [&](const std::string& name) {
         return writePpm((fs::path(outDir) / name).string(), *display);
@@ -431,9 +433,14 @@ int renderShellDemo(const std::string& outDir) {
     sh.open(shell::ids::kRoomScan);
     sh.frame(16ms);
     ok = ok && shot("05-preview-applet.ppm");
+    hal::tof::ImuSample tilted;  // SYNTHETIC, like everything on this stream
+    tilted.accMg = {-500, 0, 866};
+    tof.setImu(tilted);
     sh.open(shell::ids::kSystem);
+    tof.pressTrigger();
     sh.frame(16ms);
     ok = ok && shot("06-system.ppm");
+    tof.setImu(std::nullopt);
     sh.open(shell::ids::kScout);
     sh.frame(16ms);
     ok = ok && shot("07-scout.ppm");

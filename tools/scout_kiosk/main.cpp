@@ -515,6 +515,9 @@ int main(int argc, char** argv) {
                                 return std::make_unique<viewer::ViewerApplet>(viewer::ViewerDeps{
                                     modelsDir, drm::kBoardButtonA, drm::kBoardButtonB});
                             }});
+        // SYSTEM reads the same stream, and like Depth only while it is open.
+        provided.push_back(
+            {shell::ids::kSystem, [&] { return shell::makeSystemApplet(tofClient.get()); }});
         shell::registerStandardApplets(registry, provided);
         shell::ShellOptions options;
         options.buttonNext = drm::kBoardButtonA;
@@ -651,7 +654,7 @@ int main(int argc, char** argv) {
             st.connected = snap.connected;
             st.frame = snap.frame;
             st.stale = snap.frame && std::chrono::steady_clock::now() - snap.frameArrived >
-                                         std::chrono::milliseconds(1500);
+                                         hal::tof::kFrameStaleAfter;
             st.hz = snap.hz;
             st.frames = snap.frames;
             st.rejects = snap.rejects;

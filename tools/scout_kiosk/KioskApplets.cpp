@@ -240,7 +240,7 @@ void DepthApplet::onFrame(appfw::AppContext& ctx, std::chrono::milliseconds) {
         st.connected = snap.connected;
         st.frame = snap.frame;
         st.stale = snap.frame && std::chrono::steady_clock::now() - snap.frameArrived >
-                                     std::chrono::milliseconds(1500);
+                                     hal::tof::kFrameStaleAfter;
         st.hz = snap.hz;
         st.frames = snap.frames;
         st.rejects = snap.rejects;

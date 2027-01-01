@@ -3,6 +3,8 @@
 #include <platypus/shell/Shell.hpp>
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <utility>
 
 namespace platypus::shell {
@@ -63,9 +65,82 @@ std::unique_ptr<appfw::IApp> makePreview() {
 }
 
 std::unique_ptr<appfw::IApp> makeSystem() {
-    for (auto m : standardManifests())
-        if (m.id == ids::kSystem) return std::make_unique<SystemApplet>(std::move(m));
-    return nullptr;
+    return makeSystemApplet(nullptr);
+}
+
+std::string format(const char* pattern, double a, double b = 0.0, double c = 0.0) {
+    char buf[96];
+    std::snprintf(buf, sizeof(buf), pattern, a, b, c);
+    return buf;
+}
+
+double secondsSince(std::chrono::steady_clock::time_point then,
+                    std::chrono::steady_clock::time_point now) {
+    return std::chrono::duration<double>(now - then).count();
+}
+
+/// Rounded to 0.1, and never the "-0.0" a level board would flicker to.
+double tenths(double v) {
+    return std::round(v * 10.0) / 10.0 + 0.0;
+}
+
+using Level = StatusRow::Level;
+
+StatusRow tofRow(const hal::tof::TofSnapshot& s, std::chrono::steady_clock::time_point now) {
+    if (s.frame && now - s.frameArrived <= hal::tof::kFrameStaleAfter) {
+        const auto& zones = s.frame->zones;
+        const auto valid = std::count_if(zones.begin(), zones.end(), [](const hal::tof::Zone& z) {
+            return hal::tof::isValid(z.status);
+        });
+        const auto mm = hal::tof::centralMedianMm(*s.frame);
+        std::string text = mm ? format("%.0f mm centre", *mm) : "no valid centre";
+        text += ", " + std::to_string(valid) + "/" + std::to_string(zones.size()) + " zones";
+        if (s.hz > 0) text += format(", %.1f Hz", s.hz);
+        return {"TOF", text, valid > 0 ? Level::Good : Level::Warn};
+    }
+    // An error the sketch has since recovered from is history, not status.
+    if (s.sketchState == "ERROR")
+        return {"TOF", "sensor error " + (s.tofError.empty() ? "(no code)" : s.tofError),
+                Level::Warn};
+    if (s.frame)
+        return {"TOF", format("no frame for %.0f s", secondsSince(s.frameArrived, now)),
+                Level::Warn};
+    return {"TOF", s.heartbeat ? "connected, no frames (" + s.sketchState + ")" : "starting",
+            s.heartbeat ? Level::Warn : Level::Info};
+}
+
+/// For a part without live data: what the sketch last said about it.
+StatusRow partRow(const char* label, const hal::tof::TofSnapshot& s, hal::tof::PartState part) {
+    if (part == hal::tof::PartState::Off) return {label, "board does not answer", Level::Warn};
+    if (s.heartbeat && part == hal::tof::PartState::Unknown)
+        return {label, "this MCU sketch does not read it", Level::Warn};
+    return {label, "starting", Level::Info};
+}
+
+StatusRow imuRow(const hal::tof::TofSnapshot& s, std::chrono::steady_clock::time_point now) {
+    if (s.imuPart == hal::tof::PartState::Off) return partRow("IMU", s, s.imuPart);
+    if (!s.imu) return partRow("IMU", s, s.imuPart);
+    if (now - s.imuArrived > hal::tof::kImuStaleAfter)
+        return {"IMU", format("no sample for %.1f s", secondsSince(s.imuArrived, now)),
+                Level::Warn};
+    const double mag = hal::tof::accelMagnitudeMg(*s.imu);
+    const auto tilt = hal::tof::gravityTilt(*s.imu);
+    if (!tilt) return {"IMU", format("%.0f mg, no gravity direction", mag), Level::Warn};
+    if (std::abs(mag - 1000.0) > hal::tof::kImuStillToleranceMg)
+        return {"IMU", format("moving, %.0f mg", mag), Level::Info};
+    return {"IMU",
+            format("roll %.1f pitch %.1f deg, %.0f mg", tenths(tilt->rollDeg),
+                   tenths(tilt->pitchDeg), mag),
+            Level::Good};
+}
+
+StatusRow triggerRow(const hal::tof::TofSnapshot& s) {
+    if (s.triggerPart != hal::tof::PartState::Ok) return partRow("TRIGGER", s, s.triggerPart);
+    if (s.triggerDown) return {"TRIGGER", "PRESSED", Level::Good};
+    // The button board answers with no switch soldered to it, so only a press
+    // proves the trigger.
+    if (s.triggerPresses == 0) return {"TRIGGER", "board answers, press it to test", Level::Info};
+    return {"TRIGGER", "works, pressed " + std::to_string(s.triggerPresses) + "x", Level::Good};
 }
 
 }  // namespace
@@ -145,7 +220,48 @@ void PreviewApplet::onFrame(appfw::AppContext& ctx, std::chrono::milliseconds) {
         y = paragraph(r, c.x + m, y, c.w - 2 * m, n, kText, s) + 2 * s;
 }
 
-SystemApplet::SystemApplet(appfw::AppManifest manifest) : manifest_(std::move(manifest)) {}
+std::vector<StatusRow> sensorRows(const hal::tof::TofSnapshot& s,
+                                  std::chrono::steady_clock::time_point now) {
+    if (!s.connected) {
+        const std::string why = s.lastError.empty() ? "connecting" : s.lastError;
+        return {{"TOF", why, s.lastError.empty() ? Level::Info : Level::Warn},
+                {"IMU", "needs the same link as the ToF", Level::Info},
+                {"TRIGGER", "needs the same link as the ToF", Level::Info}};
+    }
+    if (now - s.lineArrived > hal::tof::kSilentAfter) {
+        std::string text = format("MCU silent for %.0f s", secondsSince(s.lineArrived, now));
+        if (s.rejects > 0) text += ", " + std::to_string(s.rejects) + " damaged lines";
+        return {{"TOF", text, Level::Warn},
+                {"IMU", "unknown, MCU silent", Level::Warn},
+                {"TRIGGER", "unknown, MCU silent", Level::Warn}};
+    }
+    return {tofRow(s, now), imuRow(s, now), triggerRow(s)};
+}
+
+std::unique_ptr<appfw::IApp> makeSystemApplet(hal::tof::ITofSource* tof) {
+    for (auto& m : standardManifests())
+        if (m.id == ids::kSystem) return std::make_unique<SystemApplet>(m, tof);
+    return nullptr;
+}
+
+SystemApplet::SystemApplet(appfw::AppManifest manifest, hal::tof::ITofSource* tof)
+    : manifest_(std::move(manifest)), tof_(tof) {}
+
+SystemApplet::~SystemApplet() {
+    onStop();
+}
+
+void SystemApplet::onStart(appfw::AppContext&) {
+    if (!tof_ || holding_) return;
+    tof_->start();
+    holding_ = true;
+}
+
+void SystemApplet::onStop() {
+    if (!holding_) return;
+    tof_->stop();
+    holding_ = false;
+}
 
 void SystemApplet::onFrame(appfw::AppContext& ctx, std::chrono::milliseconds) {
     auto& r = ctx.renderer;
@@ -157,8 +273,8 @@ void SystemApplet::onFrame(appfw::AppContext& ctx, std::chrono::milliseconds) {
     std::int32_t y = c.y + m;
     const auto row = [&](const std::string& label, const std::string& value, Color vc) {
         r.drawText(c.x + m, y, label, kMuted, s);
-        r.drawText(c.x + m + Renderer::textWidth("XXXXXXXXXX", s), y, value, vc, s);
-        y += Renderer::textHeight(s) + 5 * s;
+        const std::int32_t vx = m + Renderer::textWidth("XXXXXXXXXX", s);
+        y = paragraph(r, c.x + vx, y, c.w - vx - m, value, vc, s) + 2 * s;
     };
     r.drawText(c.x + m, y, "SYSTEM", kAccent, s + 1);
     y += Renderer::textHeight(s + 1) + 6 * s;
@@ -167,10 +283,15 @@ void SystemApplet::onFrame(appfw::AppContext& ctx, std::chrono::milliseconds) {
     row("DISPLAY", std::to_string(info.width) + " x " + std::to_string(info.height), kText);
     row("CAMERA", ctx.board.camera() ? "present" : "not on this board",
         ctx.board.camera() ? kGood : kMuted);
-    row("TOF", "Depth applet owns it (PR #49)", kMuted);
-    row("IMU", "not wired yet (#50)", kWarn);
-    row("TRIGGER", "not wired yet (#50)", kWarn);
-    row("BATTERY", "not wired yet (#50)", kWarn);
+    if (tof_) {
+        for (const auto& line : sensorRows(tof_->snapshot(), std::chrono::steady_clock::now()))
+            row(line.label, line.value,
+                line.level == Level::Good ? kGood : (line.level == Level::Warn ? kWarn : kText));
+    } else {
+        for (const char* label : {"TOF", "IMU", "TRIGGER"})
+            row(label, "no sensor link on this host", kMuted);
+    }
+    row("BATTERY", "no gauge on this device yet (#50)", kMuted);
 }
 
 void registerStandardApplets(appfw::AppRegistry& registry,
