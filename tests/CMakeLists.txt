@@ -16,6 +16,7 @@ add_executable(platypus_tests
     test_outline.cpp
     test_presentation_framing.cpp
     test_renderer.cpp
+    test_rim_glint.cpp
     test_scout_analyzer.cpp
     test_scout_capture.cpp
     test_scout_card.cpp

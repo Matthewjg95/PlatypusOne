@@ -17,6 +17,7 @@ struct Options {
     std::map<std::string, double> set;
     /// Known sizes to compare with, by dimension id. Never changes the part.
     std::map<std::string, double> truth;
+    bool recoverRim = true;  ///< look for the edge beyond a glint (RimGlint.hpp)
     std::string name = "part";
     std::string source;  ///< named in the STEP file and the report
     std::string timestampUtc = "1970-01-01T00:00:00Z";
@@ -34,6 +35,7 @@ struct Result {
     std::vector<Dimension> dimensions;
     std::string step;
     std::string report;         ///< for a person: sizes, fit, warnings, size error
+    double rimShare = 0.0;      ///< part of the outer edge moved beyond a glint
     double worstErrorMm = 0.0;  ///< photo against truth, largest absolute value
     [[nodiscard]] bool ok() const noexcept { return error.empty(); }
 };

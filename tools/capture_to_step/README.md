@@ -17,6 +17,7 @@ from above, as for every Scout capture.
 | `--set hole1=8.71` | A circle's diameter measured with calipers; replaces the photo's value |
 | `--truth outer=19.12` | Prints the size error of the photo. Does not change the part |
 | `--reference-mm MM` | Side of the square, if it is not 20 mm |
+| `--as-traced` | Does not look for the edge beyond a glint (see below) |
 
 Run it once, read the sizes, measure what matters, run it again with `--set`. The photo's own
 value stays in the report. In CAD, holes are real cylinders and straight sides real planes, so a
@@ -51,12 +52,41 @@ round still reads as a circle; 1 of 128 drawn ovals came out as a plate with fou
 | Example plate, 34 x 40 mm, five holes | 0.01 mm | drawn, not photographed |
 | 128 slots as holes and 128 slotted outlines, 3 to 14 mm wide, any angle | 0.06 mm (width, length) | drawn |
 | 124 rounded plates, radius 1 mm or more | 0.26 mm (side or radius) | drawn |
-| Steel washer, `scan-0053`: outer 19.12 mm, bore 8.71 mm | **0.72 mm** (outer), 0.06 mm (bore) | one real photo, calipers |
+| Steel washer, `scan-0053`: outer 19.12 mm, bore 8.71 mm | **0.32 mm** (outer), 0.06 mm (bore) | one real photo, calipers |
 
-The washer reads small because a glint on its rounded rim is taken for paper. A circle fit that
-ignores the notches was tried and was worse (18.08 instead of 18.40 mm), so nothing was tuned to
-this one photo. The part's height above the paper is not corrected either. Until more photos exist,
-use `--set` for every size that has to fit.
+The washer still reads small, and the part's height above the paper is not corrected. Until more
+photos exist, use `--set` for every size that has to fit.
+
+## Glints on the rim
+
+A rounded metal rim reflects the lamp, and the bright strip was taken for paper: 0.72 mm on the
+washer. Outside that strip there is a thin dark line of rim, then the paper. Where the tool sees
+this, it moves the outer edge out to the far side of the line and says how much of the edge it
+moved (`services/vision`, `RimGlint.hpp`). It does not assume any shape.
+
+Drawn photos with a simple model of light and camera, 40 parts each (19 mm rings and plates with a
+slot). The limits were set on other drawn parts than these.
+
+| Drawn photo | Mean error of the outer size | Shape not recognized |
+|---|---|---|
+| Glint | 0.19 -> 0.07 mm | 13 -> 6 |
+| Glint, shadow on the other side | 0.12 -> 0.04 mm | 14 -> 9 |
+| Glint with shadow all round | 0.10 -> 0.08 mm | 5 -> 2 |
+| Shadow only | 0.07 mm, unchanged | 0 |
+| Dust or a hair 2 to 8 px beside the part | 0.05 mm, unchanged | 0 |
+
+Repeat with `PLATYPUS_RIM_CASES=40 ./platypus_tests`.
+
+What it does not do:
+
+- A glint no brighter than the paper counts only where it continues a brighter one; otherwise it
+  could be paper between the part and a hair. A glint without a dark line outside stays a notch.
+- Holes stay as traced. On the washer's bore the dark line was the wall of the hole, seen at a slant,
+  and following it made the bore 0.41 mm too small instead of 0.06 mm.
+- The rim is searched up to 1 mm beyond the traced edge: assumed, not measured.
+
+That the washer got better is one photo, and it was looked at while this was built. It shows that
+the dark line exists on a real part, not how exact the next part will be.
 
 ## Checking a file with a CAD kernel
 

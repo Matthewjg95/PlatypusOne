@@ -1,5 +1,6 @@
 add_library(platypus_vision STATIC
     src/Outline.cpp
+    src/RimGlint.cpp
     src/ScoutAnalyzer.cpp)
 add_library(platypus::vision ALIAS platypus_vision)
 

@@ -108,9 +108,11 @@ void test_real_washer_photo() {
     std::printf("  real washer: largest size error %.2f mm\n", r.worstErrorMm);
     assert(r.profile.outer.kind == LoopKind::Circle && r.profile.holes.size() == 1);
     assert(r.profile.holes[0].kind == LoopKind::Circle);
-    // Not an accuracy claim: the glint on the rim costs 0.72 mm today, and the
-    // person is told that the edge is uneven. A change here must be looked at.
-    assert(r.worstErrorMm < 0.8);
+    // Not an accuracy claim: part of the glint on the rim still counts as paper,
+    // and the person is told that the edge is uneven. A change here must be
+    // looked at.
+    assert(r.worstErrorMm < 0.35);
+    assert(r.report.find("glint on the rim: 16 %") != std::string::npos);
     assert(r.profile.outer.rough && r.report.find("WARNING: outer") != std::string::npos);
     assert_closed_solid(r.step);
 
@@ -118,10 +120,15 @@ void test_real_washer_photo() {
     // the photo.
     options.set = options.truth;
     r = capture::convert(*frame, options);
-    assert(r.ok() && r.profile.outer.corrected && r.worstErrorMm > 0.5);
+    assert(r.ok() && r.profile.outer.corrected && r.worstErrorMm > 0.3);
     assert(r.step.find(",9.560000000)") != std::string::npos);
-    assert(r.report.find("the photo says 18.40") != std::string::npos);
+    assert(r.report.find("the photo says 18.80") != std::string::npos);
     assert(r.report.find("WARNING") == std::string::npos);
+
+    // As traced, without looking for the rim: 0.72 mm.
+    options.set.clear();
+    options.recoverRim = false;
+    assert(capture::convert(*frame, options).worstErrorMm > 0.7);
 }
 
 void test_shapes_are_told_apart() {

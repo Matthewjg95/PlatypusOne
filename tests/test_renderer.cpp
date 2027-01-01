@@ -127,6 +127,7 @@ void test_app_registry();
 void test_applets();
 void test_bayer();
 void test_capture_to_step();
+void test_rim_glint();
 void test_event_queue();
 void test_export();
 void test_fastener_classifier();
@@ -157,6 +158,7 @@ int main() {
     test_applets();
     test_bayer();
     test_capture_to_step();
+    test_rim_glint();
     test_event_queue();
     test_export();
     test_fastener_classifier();

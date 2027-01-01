@@ -2,6 +2,7 @@
 
 #include <platypus/export/StepExport.hpp>
 #include <platypus/hal/testing/SyntheticScene.hpp>
+#include <platypus/vision/RimGlint.hpp>
 #include <platypus/vision/ScoutAnalyzer.hpp>
 
 #include <algorithm>
@@ -15,6 +16,9 @@ namespace platypus::capture {
 namespace {
 
 using exporter::LoopKind;
+
+/// How wide a rounded rim can be: assumed, about half the thickness of a 2 mm part.
+constexpr double kRimReachMm = 1.0;
 
 template <typename... Args>
 std::string format(const char* pattern, Args... args) {
@@ -48,10 +52,19 @@ Result convert(const hal::Frame& frame, const Options& options) {
     const auto& a = *analyzed.analysis;
     if (a.subject.touchesBorder) return fail("the part runs out of the photo");
 
-    result.profile = exporter::fitProfile(a.subjectOutlinePx, a.mmPerPixel);
+    vision::RimRecovery rim{a.subjectOutlinePx};
+    if (options.recoverRim)
+        rim = vision::recoverRim(frame, a.subjectOutlinePx, kRimReachMm / a.mmPerPixel);
+    result.rimShare = rim.share;
+    result.profile = exporter::fitProfile(rim.outline, a.mmPerPixel);
     if (result.profile.outer.id.empty()) return fail("no outline was found");
 
     std::string sizes, warnings;
+    if (rim.changed())
+        sizes += format(
+            "glint on the rim: %.0f %% of the outer edge was moved out to the dark line beyond "
+            "it, by up to %.2f mm\n",
+            100.0 * rim.share, rim.largestShiftPx * a.mmPerPixel);
     const auto warn = [&](const std::string& line) { warnings += "WARNING: " + line + "\n"; };
     std::size_t used = 0;
     for (auto* loop : loopsOf(result.profile)) {

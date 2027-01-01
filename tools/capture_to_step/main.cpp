@@ -54,6 +54,7 @@ int usage(const std::string& why) {
                  "%s\n"
                  "usage: capture_to_step CAPTURE --thickness MM [--out FILE.step]\n"
                  "                       [--set ID=MM]... [--truth ID=MM]... [--reference-mm MM]\n"
+                 "                       [--as-traced]\n"
                  "       capture_to_step --example [--out FILE.step]\n",
                  why.c_str());
     return 2;
@@ -70,6 +71,8 @@ int main(int argc, char** argv) {
         const auto& arg = args[i];
         if (arg == "--example") {
             example = true;
+        } else if (arg == "--as-traced") {
+            options.recoverRim = false;
         } else if (arg.starts_with("--")) {
             if (i + 1 == args.size()) return usage("missing value after " + arg);
             const auto& value = args[++i];
