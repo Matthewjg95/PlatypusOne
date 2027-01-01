@@ -218,6 +218,148 @@ void test_l_shape_through_the_camera() {
     assert_closed_solid(r.step);
 }
 
+/// Outline points 1 px apart along straight sides and arcs, 1 px = 0.1 mm.
+struct Pen {
+    geometry::Outline2 o;
+    void line(double x0, double y0, double x1, double y1) {
+        const int n = static_cast<int>(std::hypot(x1 - x0, y1 - y0));
+        for (int i = 0; i < n; ++i)
+            add(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
+    }
+    void arc(double x, double y, double r, double from, double to) {  // degrees
+        const int n = static_cast<int>(std::abs(to - from) * kPi / 180.0 * r);
+        for (int i = 0; i < n; ++i) {
+            const double a = (from + (to - from) * i / n) * kPi / 180.0;
+            add(x + r * std::cos(a), y + r * std::sin(a));
+        }
+    }
+    void add(double x, double y) {
+        o.outer.push_back({static_cast<float>(x), static_cast<float>(y)});
+    }
+};
+
+/// Every corner of a rounded loop lies on its arcs, and every arc touches the
+/// sides beside it without a kink.
+void assert_tangent(const exporter::ProfileLoop& loop) {
+    const std::size_t n = loop.corners.size();
+    assert(loop.arcs.size() == n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const auto& arc = loop.arcs[i];
+        if (arc.radius == 0.0) continue;
+        for (const std::size_t side : {(i + n - 1) % n, (i + 1) % n}) {
+            const auto& end = loop.corners[side == (i + 1) % n ? side : i];
+            const auto &a = loop.corners[side], &b = loop.corners[(side + 1) % n];
+            const double rx = end.x - arc.centre.x, ry = end.y - arc.centre.y;
+            assert(std::abs(std::hypot(rx, ry) - arc.radius) < 1e-7);
+            assert(std::abs(rx * (b.x - a.x) + ry * (b.y - a.y)) <
+                   1e-6 * arc.radius * std::hypot(b.x - a.x, b.y - a.y));
+        }
+    }
+}
+
+/// A plate with rounded corners, a slot and a round hole, turned in steps. A
+/// level edge (0 degrees) and a nearly level one (2) have the longest pixel
+/// stairs, which once were taken for sides.
+void test_slots_and_rounded_corners_through_the_camera() {
+    double worst = 0.0;
+    const auto check = [&](double measured, double expected, double limit) {
+        worst = std::max(worst, std::abs(measured - expected));
+        assert(std::abs(measured - expected) < limit);
+    };
+    for (const int degrees : {0, 2, 17, 45, 88, 131}) {
+        const double angle = degrees * kPi / 180.0, c = std::cos(angle), s = std::sin(angle);
+        SyntheticScene scene;
+        scene.addSquare(20, 150, 180);
+        scene.addRoundedRect(420, 240, 32 * 9, 22 * 9, 4 * 9, angle);
+        scene.addRoundedRect(420 - 5 * 9 * c, 240 - 5 * 9 * s, 14 * 9, 5 * 9, 2.5 * 9, angle + 0.4,
+                             true);
+        scene.addBore(420 + 10 * 9 * c, 240 + 10 * 9 * s, 2 * 9);
+        capture::Options options;
+        options.thicknessMm = 3.0;
+        const auto r = capture::convert(scene.frame(), options);
+        assert(r.ok() && r.report.find("WARNING") == std::string::npos);
+
+        const auto& outer = r.profile.outer;
+        assert(outer.kind == LoopKind::Rounded && outer.corners.size() == 8);
+        assert_tangent(outer);
+        for (std::size_t i = 0; i < 8; ++i) {
+            const double mm = exporter::sideLength(outer, i);
+            if (outer.arcs[i].radius > 0.0)
+                check(outer.arcs[i].radius, 4.0, 0.25);
+            else
+                check(mm, mm > 27.0 ? 32.0 : 22.0, 0.15);
+        }
+        assert(r.profile.holes.size() == 2);
+        const auto& slot = r.profile.holes[0];
+        const auto size = exporter::slotSize(slot);
+        assert(size && !exporter::slotSize(outer));
+        assert_tangent(slot);
+        check(size->width, 5.0, 0.06);
+        check(size->length, 14.0, 0.06);
+        assert(r.profile.holes[1].kind == LoopKind::Circle);
+
+        // Four corners, two slot ends and the hole; four sides, two slot
+        // sides, top and bottom.
+        assert_closed_solid(r.step);
+        assert(count(r.step, "CYLINDRICAL_SURFACE(") == 7);
+        assert(count(r.step, "PLANE(") == 8);
+        assert(r.report.find("slot") != std::string::npos);
+    }
+    std::printf("  slots and rounded corners: largest size error %.3f mm\n", worst);
+}
+
+void test_other_arcs() {
+    // An angle with a fillet inside (r 3) and a rounded outer corner (r 5).
+    Pen angle;
+    angle.line(0, 0, 250, 0);
+    angle.arc(250, 50, 50, -90, 0);
+    angle.line(300, 50, 300, 400);
+    angle.line(300, 400, 200, 400);
+    angle.line(200, 400, 200, 130);
+    angle.arc(170, 130, 30, 0, -90);
+    angle.line(170, 100, 0, 100);
+    angle.line(0, 100, 0, 0);
+    auto p = exporter::fitProfile(angle.o, 0.1);
+    assert(p.outer.kind == LoopKind::Rounded && p.outer.corners.size() == 8);
+    assert_tangent(p.outer);
+    int inwards = 0;
+    for (std::size_t i = 0; i < 8; ++i) {
+        const auto& arc = p.outer.arcs[i];
+        if (arc.radius == 0.0) continue;
+        inwards += !arc.outward;
+        assert(std::abs(arc.radius - (arc.outward ? 5.0 : 3.0)) < 0.05);
+    }
+    assert(inwards == 1);
+    assert_closed_solid(exporter::stepSheet(p, 2.0, {}));
+
+    // A round shaft end with a flat: the arc meets the flat at an angle and is
+    // not forced to be tangent.
+    Pen flat;
+    const double half = std::acos(0.6) * 180.0 / kPi;
+    flat.arc(200, 200, 100, half, 360.0 - half);
+    flat.line(260, 120, 260, 280);
+    p = exporter::fitProfile(flat.o, 0.1);
+    assert(p.outer.kind == LoopKind::Rounded && p.outer.corners.size() == 2);
+    const auto& arc = p.outer.arcs[p.outer.arcs[0].radius > 0.0 ? 0 : 1];
+    assert(std::abs(arc.radius - 10.0) < 0.03 && !exporter::slotSize(p.outer));
+    const auto &a = p.outer.corners[0], &b = p.outer.corners[1];
+    assert(std::abs(std::hypot(a.x - b.x, a.y - b.y) - 16.0) < 0.05);
+    assert_closed_solid(exporter::stepSheet(p, 2.0, {}));
+
+    // Arc on arc (a lens) is not attempted and must not be passed off.
+    Pen lens;
+    lens.arc(200, 140, 100, 36.87, 143.13);
+    lens.arc(200, 260, 100, 216.87, 323.13);
+    assert(exporter::fitProfile(lens.o, 0.1).outer.kind == LoopKind::Traced);
+
+    // An arc whose corners are not on it would be a broken edge in CAD.
+    p.outer.arcs[0].radius = p.outer.arcs[1].radius = 9.0;
+    assert(exporter::profileProblem(p) == "outer has an arc that misses its corners");
+    assert(exporter::stepSheet(p, 2.0, {}).empty());
+    p.outer.arcs.pop_back();
+    assert(!exporter::profileProblem(p).empty());
+}
+
 void test_impossible_parts_are_refused() {
     const exporter::StepInfo info;
     exporter::SheetProfile plate;
@@ -296,6 +438,8 @@ void test_capture_to_step() {
     test_rotated_parts_through_the_camera();
     test_small_holes_stay_round();
     test_l_shape_through_the_camera();
+    test_slots_and_rounded_corners_through_the_camera();
+    test_other_arcs();
     test_impossible_parts_are_refused();
     test_capture_files();
     std::puts("test_capture_to_step: OK");

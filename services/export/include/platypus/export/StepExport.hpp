@@ -1,7 +1,7 @@
 // PlatypusOS services: a flat part as a STEP solid (ISO 10303-21, AP214).
 //
-// Extrudes a SheetProfile from z = 0 to z = thickness. Circles become real
-// cylinders and straight sides real planes, so CAD programs can pick a hole
+// Extrudes a SheetProfile from z = 0 to z = thickness. Circles and arcs become
+// real cylinders and straight sides real planes, so CAD programs can pick a hole
 // and change its diameter; nothing is a mesh. Written directly because the
 // device has no CAD kernel; tools/capture_to_step/check_step.py reads the
 // result with an independent one.

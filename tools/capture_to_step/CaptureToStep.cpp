@@ -94,11 +94,43 @@ Result convert(const hal::Frame& frame, const Options& options) {
                 }
                 break;
             }
+            case LoopKind::Rounded: {
+                const auto size = [&](const std::string& what, double mm) {
+                    result.dimensions.push_back({loop->id + "." + what, mm, mm});
+                };
+                if (const auto slot = exporter::slotSize(*loop)) {
+                    size("width", slot->width);
+                    size("length", slot->length);
+                    sizes +=
+                        format("%-7s slot     %.2f mm wide, %.2f mm long at (%.2f, %.2f), %s\n",
+                               loop->id.c_str(), slot->width, slot->length, loop->centre.x,
+                               loop->centre.y, fit.c_str());
+                    break;
+                }
+                std::size_t sides = 0, arcs = 0;
+                std::string lines;
+                for (std::size_t i = 0; i < loop->corners.size(); ++i) {
+                    const double radius = loop->arcs[i].radius;
+                    const bool arc = radius > 0.0;
+                    const auto what =
+                        (arc ? "radius" : "side") + std::to_string(++(arc ? arcs : sides));
+                    const double mm = arc ? radius : exporter::sideLength(*loop, i);
+                    size(what, mm);
+                    lines += format("        %s %.2f mm%s\n", what.c_str(), mm,
+                                    arc && !loop->arcs[i].outward ? " (inwards)" : "");
+                }
+                sizes += format("%-7s rounded  %zu sides, %zu arcs, %s\n", loop->id.c_str(), sides,
+                                arcs, fit.c_str()) +
+                         "        (a side counts to where it would meet the next one without "
+                         "the arc)\n" +
+                         lines;
+                break;
+            }
             case LoopKind::Traced:
                 sizes += format("%-7s traced   %zu short segments\n", loop->id.c_str(),
                                 loop->corners.size());
                 warn(loop->id +
-                     " has curves this version cannot name (arcs, slots, fillets): it "
+                     " has curves this version cannot name (not sides and arcs): it "
                      "is in the file as short straight pieces");
                 break;
         }

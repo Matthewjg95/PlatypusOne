@@ -5,12 +5,18 @@
 //
 //   Circle   centre and diameter (equal area, as the analyzer reports holes)
 //   Polygon  straight sides, a line fitted to each, corners where lines meet
-//   Traced   the outline as it was, when neither explains it
+//   Rounded  straight sides and arcs: slots, fillets, rounded corners, a round
+//            shape with a flat
+//   Traced   the outline as it was, when none of these explains it
 //
 // and says for each how far the outline is from the fitted shape. Nothing is
 // snapped to round numbers or right angles: that would be inference.
 //
-// Known limits: fillets, slots and arcs stay Traced; an outline under
+// An arc is made tangent to the sides beside it unless the outline contradicts
+// that by more than about half a pixel; this is the one assumption.
+//
+// Known limits: two arcs that meet without a straight side between them, and
+// free curves, stay Traced; an outline under
 // about 12 px radius cannot tell a hexagon from a circle (an octagon: 20 px);
 // a corner cut by less than about 4 px along each side reads as sharp; a nearly round shape
 // (a 10 % oval, a square with very large corner radii) is called a circle with
@@ -19,7 +25,9 @@
 
 #include <platypus/geometry/Types.hpp>
 
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,15 +39,24 @@ struct PointMm {
     double x = 0.0, y = 0.0;
 };
 
-enum class LoopKind : std::uint8_t { Circle, Polygon, Traced };
+enum class LoopKind : std::uint8_t { Circle, Polygon, Rounded, Traced };
 [[nodiscard]] std::string_view to_string(LoopKind kind) noexcept;
+
+/// Replaces the straight edge from one corner to the next. A radius of 0 means
+/// that the edge is straight.
+struct ArcMm {
+    PointMm centre;
+    double radius = 0.0;
+    bool outward = true;  ///< bulges out of the loop, so it runs counter-clockwise
+};
 
 struct ProfileLoop {
     std::string id;  ///< "outer", "hole1", "hole2", ...
     LoopKind kind = LoopKind::Traced;
     PointMm centre;                ///< area centroid (Circle: the centre)
     double diameter = 0.0;         ///< Circle only
-    std::vector<PointMm> corners;  ///< Polygon and Traced: counter-clockwise, y up
+    std::vector<PointMm> corners;  ///< all but Circle: counter-clockwise, y up
+    std::vector<ArcMm> arcs{};     ///< Rounded only: arcs[i] is the edge after corners[i]
     double rmsMm = 0.0;            ///< outline to fitted shape; 0 for Traced
     double maxMm = 0.0;
     bool rough = false;      ///< a circle, but the outline strays by more than noise
@@ -54,6 +71,16 @@ struct SheetProfile {
 };
 
 [[nodiscard]] SheetProfile fitProfile(const geometry::Outline2& outlinePx, double mmPerPx);
+
+/// A slot: two parallel sides closed by two half circles.
+struct SlotSize {
+    double width = 0.0, length = 0.0;  ///< overall, rounded ends included
+};
+[[nodiscard]] std::optional<SlotSize> slotSize(const ProfileLoop& loop);
+
+/// Length of the edge after corner i as a drawing states it. A side that ends
+/// in a fillet counts to where the sides would meet without the fillet.
+[[nodiscard]] double sideLength(const ProfileLoop& loop, std::size_t i);
 
 /// Why this profile cannot become a solid (crossing sides, a hole that leaves
 /// the part or meets another), or empty when it can.

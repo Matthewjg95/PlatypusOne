@@ -23,7 +23,7 @@ struct Options {
 };
 
 struct Dimension {
-    std::string id;  ///< "hole1" (a diameter) or "outer.side1" (a length)
+    std::string id;  ///< "hole1" (a diameter), "outer.side1", "outer.radius1", "hole2.width"...
     double mm = 0.0;
     double measuredMm = 0.0;  ///< from the photo; differs from mm only when set
 };

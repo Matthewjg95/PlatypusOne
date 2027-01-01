@@ -49,6 +49,24 @@ class SyntheticScene {
             }
     }
 
+    /// A rectangle with rounded corners; with cornerRadius = width / 2 a slot.
+    /// `cut` erases it back to background instead.
+    void addRoundedRect(double cx, double cy, double length, double width, double cornerRadius,
+                        double angleRad, bool cut = false) {
+        const double c = std::cos(angleRad);
+        const double s = std::sin(angleRad);
+        for (std::int32_t y = 0; y < height_; ++y)
+            for (std::int32_t x = 0; x < width_; ++x) {
+                const double u = std::abs(c * (x - cx) + s * (y - cy)) - length / 2.0;
+                const double v = std::abs(-s * (x - cx) + c * (y - cy)) - width / 2.0;
+                if (u > 0.0 || v > 0.0) continue;
+                const double du = u + cornerRadius, dv = v + cornerRadius;
+                if (du > 0.0 && dv > 0.0 && du * du + dv * dv > cornerRadius * cornerRadius)
+                    continue;
+                set(x, y, cut ? background_ : ink_);
+            }
+    }
+
     /// A bolt lying flat, seen from above: a shank of `shankWidth` running the
     /// full `length`, with a `headWidth` x `headLength` head at the -u end.
     void addBolt(double cx, double cy, double length, double shankWidth, double angleRad,

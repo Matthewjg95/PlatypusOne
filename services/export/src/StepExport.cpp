@@ -137,8 +137,18 @@ std::string stepSheet(const SheetProfile& profile, double thickness, const StepI
             bottomEdges = {w.oriented(bottom, !outer)};
         } else {
             auto pts = loop.corners;
-            if (!outer) std::reverse(pts.begin(), pts.end());
+            auto arcs = loop.arcs;
             const std::size_t n = pts.size();
+            arcs.resize(n);  // straight edges unless the loop says otherwise
+            if (!outer) {
+                // Backwards, the edge after corner i is the one that came
+                // before it: corners n-1..0, edges n-2..0, n-1.
+                std::reverse(pts.begin(), pts.end());
+                std::reverse(arcs.begin(), arcs.end());
+                std::rotate(arcs.begin(), arcs.begin() + 1, arcs.end());
+                for (auto& arc : arcs)
+                    arc.outward = !arc.outward;
+            }
             std::vector<Id> low, high, rise;
             for (const auto& p : pts) {
                 low.push_back(w.vertex(p.x, p.y, 0));
@@ -147,6 +157,30 @@ std::string stepSheet(const SheetProfile& profile, double thickness, const StepI
             }
             for (std::size_t i = 0; i < n; ++i) {
                 const std::size_t j = (i + 1) % n;
+                if (const auto& arc = arcs[i]; arc.radius > 0.0) {
+                    // From here on "outward" means out of the material: the
+                    // arc then runs counter-clockwise and its wall faces away
+                    // from the axis.
+                    const auto edge = [&](double z, Id a, Id b) {
+                        const Id circle =
+                            w.add("CIRCLE(''," +
+                                  ref(w.axes(w.point(arc.centre.x, arc.centre.y, z), up, east)) +
+                                  "," + real(arc.radius) + ")");
+                        return w.add("EDGE_CURVE(''," + ref(a) + "," + ref(b) + "," + ref(circle) +
+                                     (arc.outward ? ",.T.)" : ",.F.)"));
+                    };
+                    const Id bottom = edge(0, low[i], low[j]);
+                    const Id top = edge(thickness, high[i], high[j]);
+                    const Id cylinder =
+                        w.add("CYLINDRICAL_SURFACE(''," +
+                              ref(w.axes(w.point(arc.centre.x, arc.centre.y, 0), up, east)) + "," +
+                              real(arc.radius) + ")");
+                    faces.push_back(
+                        w.face({wall(bottom, top, true, rise[j], rise[i])}, cylinder, arc.outward));
+                    topEdges.push_back(w.oriented(top, true));
+                    bottomEdges.push_back(w.oriented(bottom, false));
+                    continue;
+                }
                 const double length = std::hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y);
                 const double dx = (pts[j].x - pts[i].x) / length;
                 const double dy = (pts[j].y - pts[i].y) / length;

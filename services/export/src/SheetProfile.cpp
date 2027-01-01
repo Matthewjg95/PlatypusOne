@@ -1,5 +1,7 @@
 #include "platypus/export/SheetProfile.hpp"
 
+#include "RoundedFit.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -28,6 +30,12 @@ constexpr double kShortestSidePx = 6.0;     ///< too few points for a line below
 /// Two neighbouring corners that both turn less than this (40 degrees) are a
 /// curve cut into chords. An octagon turns 45, a chamfered corner 45 + 45.
 constexpr double kGentleTurn = 40.0 * std::numbers::pi / 180.0;
+/// Sides and arcs replace plain sides only where the sides visibly miss.
+constexpr double kArcGainPx = 0.75;
+/// Stricter than straight sides: arcs can follow a free curve nearly as well,
+/// and a slightly oval disc came out as four fillets at 0.67 px.
+constexpr double kRoundedRmsPx = 0.6;
+constexpr double kRoundedWorstPx = 2.5;      ///< one place farther off is an unnamed feature
 constexpr double kCleanRoundness = 0.01;     ///< rms / radius of a well-lit circle
 constexpr double kRoughestRoundness = 0.05;  ///< a regular octagon is 0.024, a hexagon 0.043
 
@@ -304,9 +312,35 @@ bool contains(const Loop& loop, const PointMm& p) {
     return in;
 }
 
+/// How far an arc turns from a to b, in its own direction; 0 to 2 pi.
+double sweep(const ArcMm& arc, const PointMm& a, const PointMm& b) {
+    const double from = std::atan2(a.y - arc.centre.y, a.x - arc.centre.x);
+    const double to = std::atan2(b.y - arc.centre.y, b.x - arc.centre.x);
+    const double turn = arc.outward ? to - from : from - to;
+    return turn < 0.0 ? turn + 2.0 * kPi : turn;
+}
+
+/// The loop as short straight pieces, arcs at most 2 degrees each.
 Loop boundary(const ProfileLoop& loop) {
-    if (loop.kind != LoopKind::Circle) return loop.corners;
     Loop out;
+    if (loop.kind == LoopKind::Rounded) {
+        for (std::size_t i = 0; i < loop.corners.size(); ++i) {
+            const auto& a = loop.corners[i];
+            const auto& arc = loop.arcs[i];
+            out.push_back(a);
+            if (arc.radius <= 0.0) continue;
+            const double turn = sweep(arc, a, loop.corners[(i + 1) % loop.corners.size()]);
+            const double from = std::atan2(a.y - arc.centre.y, a.x - arc.centre.x);
+            const int steps = static_cast<int>(std::ceil(turn * 90.0 / kPi));
+            for (int k = 1; k < steps; ++k) {
+                const double at = from + (arc.outward ? turn : -turn) * k / steps;
+                out.push_back({arc.centre.x + arc.radius * std::cos(at),
+                               arc.centre.y + arc.radius * std::sin(at)});
+            }
+        }
+        return out;
+    }
+    if (loop.kind != LoopKind::Circle) return loop.corners;
     constexpr int kSteps = 180;
     for (int i = 0; i < kSteps; ++i) {
         const double a = 2.0 * kPi * i / kSteps;
@@ -332,6 +366,34 @@ ProfileLoop fitLoop(Loop traced, double mmPerPx, std::string id) {
         polygon.empty() || crossesItself(polygon)
             ? Deviation{1e9, 1e9}
             : deviation(pts, [&](const PointMm& p) { return toLoop(p, polygon); });
+
+    // With no more edges than the polygon the arcs only have to fit better (a
+    // fillet, not a chamfer); with more edges they have to show.
+    const auto arcsWin = [&](const ProfileLoop& rounded, const Deviation& fit) {
+        return rounded.corners.size() <= polygon.size()
+                   ? fit.rms < straight.rms && fit.max < 0.8 * straight.max
+                   : fit.max + kArcGainPx * mmPerPx < straight.max;
+    };
+    if (round.rms > kSurelyRoundRmsPx * mmPerPx) {
+        auto rounded = fitRounded(pts, mmPerPx);
+        if (!rounded.corners.empty()) {
+            const Loop edge = boundary(rounded);
+            const auto fit = deviation(pts, [&](const PointMm& p) { return toLoop(p, edge); });
+            // The area tells an arc that went the wrong way round.
+            const double enclosed = areaCentre(edge).area;
+            const double stray =
+                kStraightRmsPx * mmPerPx * 0.5 * mmPerPx * static_cast<double>(pts.size());
+            if (fit.rms <= kRoundedRmsPx * mmPerPx && fit.max <= kRoundedWorstPx * mmPerPx &&
+                1.5 * fit.rms < round.rms && arcsWin(rounded, fit) &&
+                std::abs(enclosed - std::abs(area)) <= stray && !crossesItself(edge)) {
+                rounded.id = std::move(out.id);
+                rounded.centre = areaCentre(edge).centre;
+                rounded.rmsMm = fit.rms;
+                rounded.maxMm = fit.max;
+                return rounded;
+            }
+        }
+    }
 
     if (round.rms > kSurelyRoundRmsPx * mmPerPx && straight.rms <= kStraightRmsPx * mmPerPx &&
         1.5 * straight.rms < round.rms) {
@@ -363,6 +425,8 @@ std::string_view to_string(LoopKind kind) noexcept {
             return "circle";
         case LoopKind::Polygon:
             return "polygon";
+        case LoopKind::Rounded:
+            return "rounded";
         case LoopKind::Traced:
             return "traced";
     }
@@ -393,9 +457,60 @@ SheetProfile fitProfile(const geometry::Outline2& outlinePx, double mmPerPx) {
     return profile;
 }
 
+std::optional<SlotSize> slotSize(const ProfileLoop& loop) {
+    if (loop.kind != LoopKind::Rounded || loop.corners.size() != 4) return std::nullopt;
+    const std::size_t i = loop.arcs[0].radius > 0.0 ? 0 : 1;
+    const auto &a = loop.arcs[i], &b = loop.arcs[i + 2];
+    if (!(a.radius > 0.0 && b.radius > 0.0 && a.outward && b.outward) ||
+        loop.arcs[1 - i].radius > 0.0 || loop.arcs[3 - i].radius > 0.0)
+        return std::nullopt;
+    constexpr double kHalfTurn = 3.0 * kPi / 180.0;
+    for (const std::size_t k : {i, i + 2})
+        if (std::abs(sweep(loop.arcs[k], loop.corners[k], loop.corners[(k + 1) % 4]) - kPi) >
+            kHalfTurn)
+            return std::nullopt;
+    return SlotSize{a.radius + b.radius, distance(a.centre, b.centre) + a.radius + b.radius};
+}
+
+double sideLength(const ProfileLoop& loop, std::size_t i) {
+    const std::size_t n = loop.corners.size();
+    const auto& a = loop.corners[i];
+    const auto& b = loop.corners[(i + 1) % n];
+    const double length = distance(a, b);
+    if (loop.arcs.empty() || !(length > 0.0)) return length;
+    if (loop.arcs[i].radius > 0.0) return loop.arcs[i].radius * sweep(loop.arcs[i], a, b);
+    // The tangents at both ends of a fillet meet radius * tan(half its turn)
+    // before it. Only for an arc that is tangent to this side and turns less
+    // than about 150 degrees: beyond that it is the round end of something.
+    const auto extra = [&](std::size_t k, const PointMm& end) {
+        const auto& arc = loop.arcs[k];
+        if (!(arc.radius > 0.0)) return 0.0;
+        const double along =
+            ((end.x - arc.centre.x) * (b.x - a.x) + (end.y - arc.centre.y) * (b.y - a.y)) /
+            (length * arc.radius);
+        const double turn = sweep(arc, loop.corners[k], loop.corners[(k + 1) % n]);
+        if (std::abs(along) > 1e-6 || turn > 2.6) return 0.0;
+        return arc.radius * std::tan(turn / 2.0);
+    };
+    return length + extra((i + n - 1) % n, a) + extra((i + 1) % n, b);
+}
+
 std::string profileProblem(const SheetProfile& profile) {
     std::vector<std::pair<const ProfileLoop*, Loop>> loops;
     const auto add = [&](const ProfileLoop& loop) -> std::string {
+        if (loop.kind == LoopKind::Rounded) {
+            const std::size_t n = loop.corners.size();
+            if (loop.arcs.size() != n) return loop.id + " does not say which edges are arcs";
+            for (std::size_t i = 0; i < n; ++i) {
+                const auto& arc = loop.arcs[i];
+                if (arc.radius == 0.0) continue;
+                // A CAD kernel rejects an edge whose ends are not on its curve.
+                for (const auto* p : {&loop.corners[i], &loop.corners[(i + 1) % n]})
+                    if (!(arc.radius > 0.0) ||
+                        !(std::abs(distance(*p, arc.centre) - arc.radius) < 1e-6))
+                        return loop.id + " has an arc that misses its corners";
+            }
+        }
         auto edge = boundary(loop);
         if (edge.size() < 3 || (loop.kind == LoopKind::Circle && !(loop.diameter > 0.0)))
             return loop.id + " has no size";
