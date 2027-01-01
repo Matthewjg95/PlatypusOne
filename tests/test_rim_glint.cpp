@@ -4,6 +4,7 @@
 #include "CaptureToStep.hpp"
 
 #include <platypus/vision/RimGlint.hpp>
+#include <platypus/vision/ScoutAnalyzer.hpp>
 
 #include <algorithm>
 #include <cassert>
@@ -32,13 +33,15 @@ enum class Shape { Ring, Plate };
 
 struct Look {
     Shape shape = Shape::Ring;
-    double size = 19.0;   ///< mm: outer diameter, or the plate's length
-    double inner = 8.5;   ///< mm: bore diameter, or the slot's width
-    double turn = 0.0;    ///< of the plate
-    double rim = 5.0;     ///< px: width of the rounded edge
-    double line = 1.6;    ///< px: dark line outside the glint
-    double glint = 1.3;   ///< brightness of the glint, paper = 1; 0: no glint
-    double light = 0.0;   ///< direction the lamp stands in
+    double size = 19.0;               ///< mm: outer diameter, or the plate's length
+    double inner = 8.5;               ///< mm: bore diameter, or the slot's width
+    double boreX = 0.0, boreY = 0.0;  ///< mm: the ring's bore off its middle
+    double turn = 0.0;                ///< of the plate
+    double rim = 5.0;                 ///< px: width of the rounded edge
+    double line = 1.6;                ///< px: dark line outside the glint
+    double glint = 1.3;               ///< brightness of the glint, paper = 1; 0: no glint
+    double light = 0.0;               ///< direction the lamp stands in
+    bool glintInBore = true;
     double lobe = 0.8;    ///< the glint is seen where cos(angle to the lamp) > lobe
     double shadow = 0.0;  ///< depth next to the part, away from the lamp
     double shadowPx = 6.0;
@@ -62,7 +65,8 @@ double distanceTo(const Look& k, double x, double y) {
     const double dx = x - kX, dy = y - kY;
     if (k.shape == Shape::Ring) {
         const double r = std::hypot(dx, dy);
-        return std::max(r - k.size / 2 * kPxPerMm, k.inner / 2 * kPxPerMm - r);
+        const double bore = std::hypot(dx - k.boreX * kPxPerMm, dy - k.boreY * kPxPerMm);
+        return std::max(r - k.size / 2 * kPxPerMm, k.inner / 2 * kPxPerMm - bore);
     }
     const double c = std::cos(k.turn), s = std::sin(k.turn);
     const double u = c * dx + s * dy, v = -s * dx + c * dy;
@@ -88,7 +92,9 @@ hal::Frame photo(const Look& k) {
                 double metal = 0.45;
                 if (d > -k.line)
                     metal = 0.4;
-                else if (k.glint > 0.0 && d > -k.rim && facing > k.lobe)
+                else if (k.glint > 0.0 && d > -k.rim && facing > k.lobe &&
+                         (k.glintInBore ||
+                          std::hypot(x - kX, y - kY) > k.size * kPxPerMm / 2 - k.rim))
                     metal +=
                         (k.glint - metal) * std::min(1.0, 3.0 * (facing - k.lobe) / (1.0 - k.lobe));
                 const double away = k.shadowAllRound ? 1.0 : std::max(0.0, -facing);
@@ -233,6 +239,108 @@ Comparison compare(
     return c;
 }
 
+geometry::Vec2 centroid(const std::vector<geometry::Vec2>& loop) {
+    double area = 0.0, x = 0.0, y = 0.0;
+    const auto& o = loop.front();
+    for (std::size_t i = 0; i < loop.size(); ++i) {
+        const auto& p = loop[i];
+        const auto& q = loop[(i + 1) % loop.size()];
+        const double px = p.x - o.x, py = p.y - o.y, qx = q.x - o.x, qy = q.y - o.y;
+        const double c = px * qy - py * qx;
+        area += c / 2;
+        x += c * (px + qx) / 6;
+        y += c * (py + qy) / 6;
+    }
+    return {static_cast<float>(o.x + x / area), static_cast<float>(o.y + y / area)};
+}
+
+/// PLATYPUS_RIM_SEED draws other parts than the ones the limits were set on.
+unsigned seed(unsigned usual) {
+    const char* other = std::getenv("PLATYPUS_RIM_SEED");
+    return usual + (other ? static_cast<unsigned>(std::atoi(other)) : 0u);
+}
+
+struct Middles {
+    double area = 0.0, areaWorst = 0.0;  ///< mm off, by the middle of the area
+    double fit = 0.0, fitWorst = 0.0;    ///< by the tool
+    double rimArea = 0.0, rimFit = 0.0;  ///< the middle of the outer edge in the photo
+    double size = 0.0, sizeWorst = 0.0;  ///< the outer diameter
+    int lost = 0;
+    int used = 0;  ///< outer edges of which a part was left out
+};
+
+/// Rings with a bore at a known place off the middle: how far off the tool puts
+/// it, next to what the centroid of the same traced edges gives.
+Middles middles(
+    const char* name, unsigned seed,
+    const std::function<void(Look&, const std::function<double(double, double)>&)>& vary) {
+    const char* wanted = std::getenv("PLATYPUS_RIM_CASES");
+    const int count = wanted ? std::atoi(wanted) : 8;
+    std::mt19937 random(seed);
+    const auto between = [&](double a, double b) {
+        return a + (b - a) * static_cast<double>(random()) / 4294967296.0;
+    };
+    Middles m;
+    int found = 0;
+    for (int i = 0; i < count; ++i) {
+        Look k;
+        k.glint = 0.0;
+        k.glintInBore = false;
+        k.size = between(17, 24);
+        k.inner = between(5, 9);
+        k.boreX = between(-1, 1);
+        k.boreY = between(-1, 1);
+        k.light = between(0, 2 * kPi);
+        k.blur = between(0.5, 1.0);
+        k.sharpen = between(0.0, 0.5);
+        k.seed = static_cast<unsigned>(random());
+        vary(k, between);
+        const auto frame = photo(k);
+        capture::Options options;
+        options.thicknessMm = 2.0;
+        const auto r = capture::convert(frame, options);
+        if (!r.ok() || r.profile.outer.kind != LoopKind::Circle || r.profile.holes.size() != 1 ||
+            r.profile.holes[0].kind != LoopKind::Circle) {
+            ++m.lost;
+            continue;
+        }
+        ++found;
+        const auto analyzed = vision::analyzeFrame(frame, {});
+        const auto& a = *analyzed.analysis;
+        const auto traced = vision::recoverRim(frame, a.subjectOutlinePx, 1.0 / a.mmPerPixel);
+        const auto outer = centroid(traced.outline.outer), bore = centroid(traced.outline.holes[0]);
+        const double byArea = std::hypot((bore.x - outer.x) * a.mmPerPixel - k.boreX,
+                                         (bore.y - outer.y) * a.mmPerPixel - k.boreY);
+        const auto &o = r.profile.outer.centre, &h = r.profile.holes[0].centre;
+        const double byFit = std::hypot(h.x - o.x - k.boreX, o.y - h.y - k.boreY);  // y is up
+        const double size = std::abs(r.profile.outer.diameter - k.size);
+        // The same for the outer edge alone, in the photo. Shadow moves rim and bore
+        // the same way, so the distance between them can look better than it is.
+        float minX = std::numeric_limits<float>::max(), maxY = 0.0f;
+        for (const auto& p : traced.outline.outer) {
+            minX = std::min(minX, p.x);
+            maxY = std::max(maxY, p.y);
+        }
+        m.rimArea += std::hypot(outer.x - kX, outer.y - kY) * a.mmPerPixel;
+        m.rimFit += std::hypot((minX - kX) * a.mmPerPixel + o.x, (maxY - kY) * a.mmPerPixel - o.y);
+        if (r.profile.outer.leftOut > 0.0) ++m.used;
+        m.area += byArea;
+        m.fit += byFit;
+        m.size += size;
+        m.areaWorst = std::max(m.areaWorst, byArea);
+        m.fitWorst = std::max(m.fitWorst, byFit);
+        m.sizeWorst = std::max(m.sizeWorst, size);
+    }
+    for (double* sum : {&m.area, &m.fit, &m.rimArea, &m.rimFit, &m.size})
+        *sum /= std::max(1, found);
+    std::printf(
+        "  %-21s bore place mean %.3f -> %.3f, worst %.3f -> %.3f mm; middle of the rim %.3f -> "
+        "%.3f mm; size error %.3f, worst %.3f mm; used %d, shape lost %d of %d\n",
+        name, m.area, m.fit, m.areaWorst, m.fitWorst, m.rimArea, m.rimFit, m.size, m.sizeWorst,
+        m.used, m.lost, count);
+    return m;
+}
+
 }  // namespace
 
 void test_rim_glint() {
@@ -246,7 +354,11 @@ void test_rim_glint() {
     const auto better = [](const Comparison& c) {
         assert(c.moved && !c.holeMoved);
         assert(c.found.lost <= c.traced.lost);
-        assert(c.found.lost < c.traced.lost || c.found.mean < c.traced.mean);
+        // The circle fit leaves a notch out by itself, so a set of drawn parts can
+        // be good to 0.03 mm as traced; then there is nothing left to win.
+        assert(c.found.lost < c.traced.lost || c.found.mean < c.traced.mean ||
+               c.traced.mean < 0.03);
+        assert(c.found.mean < 0.11);  // 0.10 before the circle fit
     };
     const auto untouched = [](const Comparison& c) {
         assert(!c.moved && !c.holeMoved);
@@ -280,6 +392,25 @@ void test_rim_glint() {
             return d > gap && d < gap + width && std::abs(a) < 0.15 ? 0.5 : 1.0;
         };
     }));
+
+    // Where the middle is. Bores without a glint: with one, the bore is mostly not
+    // seen as round at all.
+    const auto clean = middles("clean ring", seed(21), [](Look&, const Between&) {});
+    assert(clean.used == 0 && clean.lost == 0 && clean.fitWorst < 0.03);
+    assert(std::abs(clean.fit - clean.area) < 1e-3);
+    const auto bright = middles("glint", seed(22), glint);
+    const auto dim = middles("dim glint", seed(23), [&](Look& k, const Between& between) {
+        glint(k, between);
+        k.glint = between(0.8, 1.0);
+    });
+    const auto shadow =
+        middles("shadow on one side", seed(25), [](Look& k, const Between& between) {
+            k.shadow = between(0.3, 0.6);
+            k.shadowPx = between(6, 14);
+        });
+    for (const auto& m : {bright, dim})
+        assert(m.used > 0 && m.fit < m.area && m.fitWorst <= m.areaWorst && m.rimFit < m.rimArea);
+    assert(shadow.rimFit <= shadow.rimArea);
 
     // Nothing to look at: the outline comes back as it was.
     const geometry::Outline2 square{{{10, 10}, {40, 10}, {40, 40}, {10, 40}}, {}};

@@ -3,7 +3,9 @@
 // A traced silhouette is a few hundred short segments. A CAD user needs the
 // circle and the straight sides behind them. fitProfile() replaces each loop by
 //
-//   Circle   centre and diameter (equal area, as the analyzer reports holes)
+//   Circle   centre and diameter (equal area, as the analyzer reports holes;
+//            where a notch or bump strays from an edge that is otherwise
+//            round, the circle through the rest: see leftOut)
 //   Polygon  straight sides, a line fitted to each, corners where lines meet
 //   Rounded  straight sides and arcs: slots, fillets, rounded corners, a round
 //            shape with a flat
@@ -62,6 +64,7 @@ struct ProfileLoop {
     double maxMm = 0.0;
     bool rough = false;      ///< a circle, but the outline strays by more than noise
     bool corrected = false;  ///< size entered by a person, not measured
+    double leftOut = 0.0;    ///< Circle only: share of the edge that strays and was not used
 };
 
 /// CAD axes in mm: y up, origin at the outer outline's bounding-box minimum

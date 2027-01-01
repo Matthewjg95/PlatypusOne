@@ -87,10 +87,36 @@ the diameters of the report, so enter those too if they are off.
   keep their direction, and along the axis of a slotted part nothing but its middle can be used.
 
 Why this matters: in the one real photo (`scan-0053`) the bore of the washer reads 0.52 mm off the
-middle, more than any size is off. Part of that is the tool: it takes the middle of the area, which
-the notch of a glint pulls aside, and an earlier circle fit of the same photo gave 0.15 mm
-(`RUN_RECORD.md` there). Nobody measured how central the real bore is. Checked on
-worked-out cases and 1200 random sets of distances, not on a part with measured hole positions.
+middle, more than any size is off. With `--as-traced` it reads 0.19 mm, and an earlier circle fit
+of the same photo gave 0.15 mm (`RUN_RECORD.md` there). So most of it comes from moving the edge out
+beyond the glint (below), which happens on one quarter only. Nobody measured how central the real bore
+is, so which of them is right is open: for the washer, enter `hole1-outer`. Checked on worked-out
+cases and 1200 random sets of distances, not on a part with measured hole positions.
+
+## The middle of an uneven circle
+
+A notch where a glint was, or a bump of shadow, pulls the middle of the area aside. So where a round
+edge strays by more than 1.5 px, the circle is fitted to the rest, middle and diameter, and the
+report says through how much of the edge it goes. Only if at least 60 % of the edge is left, with no
+gap over 140 degrees, and that rest is round to 0.5 px; otherwise the circle of equal area stays.
+An edge without strays is measured as before.
+
+Drawn rings, 40 each, with the bore at a known place up to 1.4 mm off the middle. Error of that
+place, middle of the area -> this fit:
+
+| Drawn photo | Mean | Worst | The same on 40 other parts |
+|---|---|---|---|
+| Nothing special | 0.004 mm | 0.014 mm | 0.005, worst 0.010 mm |
+| Glint on the rim | 0.061 -> 0.025 mm | 0.33 -> 0.06 mm | 0.056 -> 0.023, worst 0.29 -> 0.05 mm |
+| Glint no brighter than paper | 0.123 -> 0.048 mm | 0.36 -> 0.36 mm | 0.154 -> 0.080, worst 0.30 -> 0.27 mm |
+| Shadow on one side | 0.006 -> 0.007 mm | 0.01 -> 0.06 mm | 0.006 -> 0.009, worst 0.01 -> 0.07 mm |
+
+Shadow shifts rim and bore the same way, so there the middle of the area looked better than it was;
+the middle of the rim itself improves a little (0.068 -> 0.066 mm). These numbers are for the rings
+still seen as round: with a glint 8 to 12 of 40 were not, with a dim one 18 to 26, and with a glint
+in the bore as well nearly none. **The washer does not change**: its edge strays
+all the way round, so no circle fits most of it, and the old value and the warning stay.
+Repeat with `PLATYPUS_RIM_CASES=40 ./platypus_tests`, other parts with `PLATYPUS_RIM_SEED=1000`.
 
 ## How exact
 
@@ -116,13 +142,14 @@ slot). The limits were set on other drawn parts than these.
 
 | Drawn photo | Mean error of the outer size | Shape not recognized |
 |---|---|---|
-| Glint | 0.19 -> 0.07 mm | 13 -> 6 |
-| Glint, shadow on the other side | 0.12 -> 0.04 mm | 14 -> 9 |
-| Glint with shadow all round | 0.10 -> 0.08 mm | 5 -> 2 |
+| Glint | 0.10 -> 0.05 mm | 13 -> 6 |
+| Glint, shadow on the other side | 0.05 -> 0.04 mm | 14 -> 9 |
+| Glint with shadow all round | 0.08 -> 0.08 mm | 5 -> 2 |
 | Shadow only | 0.07 mm, unchanged | 0 |
 | Dust or a hair 2 to 8 px beside the part | 0.05 mm, unchanged | 0 |
 
-Repeat with `PLATYPUS_RIM_CASES=40 ./platypus_tests`.
+Left: as traced, right: with the line looked for. Both with the circle fit above; without it they
+were 0.19 -> 0.07, 0.12 -> 0.04 and 0.10 -> 0.08 mm. Repeat with `PLATYPUS_RIM_CASES=40 ./platypus_tests`.
 
 What it does not do:
 

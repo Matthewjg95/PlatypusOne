@@ -158,6 +158,55 @@ void test_shapes_are_told_apart() {
     assert_closed_solid(exporter::stepSheet(exporter::fitProfile(reversed, 0.1), 2.0, {}));
 }
 
+/// The middle of a round edge with a notch or a bump is the middle of the rest.
+void test_the_middle_of_an_uneven_circle() {
+    // Radius 80 px about (200, 200), with up to `depth` px missing over `width`
+    // degrees, fading in and out as a glint does. (A notch with sharp ends is a
+    // shape of its own and is not taken for a circle.)
+    const auto notched = [](double depth, double width, double squash = 1.0) {
+        geometry::Outline2 o;
+        for (int i = 0; i < 720; ++i) {
+            const double a = i * kPi / 360.0;
+            const double r =
+                80.0 -
+                (i / 2.0 < width ? depth * std::pow(std::sin(i / 2.0 / width * kPi), 2) : 0.0);
+            o.outer.push_back({static_cast<float>(200 + r * std::cos(a)),
+                               static_cast<float>(200 + r * squash * std::sin(a))});
+        }
+        return o;
+    };
+    const auto off = [](const geometry::Outline2& o, const exporter::ProfileLoop& p) {
+        float minX = 1e9f, maxY = 0.0f;
+        for (const auto& q : o.outer) {
+            minX = std::min(minX, q.x);
+            maxY = std::max(maxY, q.y);
+        }
+        return std::hypot(minX + p.centre.x / 0.1 - 200.0, maxY - p.centre.y / 0.1 - 200.0);  // px
+    };
+    for (const double depth : {5.0, 3.0, -4.0})
+        for (const double width : {20.0, 60.0, 100.0}) {
+            const auto o = notched(depth, width);
+            const auto p = exporter::fitProfile(o, 0.1).outer;
+            if (depth == 5.0 && width < 100.0) {  // deep and narrow: read as sides and arcs
+                assert(p.kind != LoopKind::Circle);
+                continue;
+            }
+            assert(p.kind == LoopKind::Circle && p.leftOut > 0.0);
+            assert(off(o, p) < 0.15 && std::abs(p.diameter - 16.0) < 0.02);
+            assert(p.maxMm > 0.09 * std::abs(depth));  // the stray part is still told
+        }
+    // Nothing strays: the circle of equal area, as before.
+    for (const double depth : {0.0, 1.0}) {
+        const auto p = exporter::fitProfile(notched(depth, 60.0), 0.1).outer;
+        assert(p.kind == LoopKind::Circle && p.leftOut == 0.0);
+    }
+    // More than half of it gone, or an oval: no part of it is the right one.
+    for (const auto& o : {notched(4.0, 200.0), notched(0.0, 0.0, 0.92), notched(0.0, 0.0, 0.95)}) {
+        const auto p = exporter::fitProfile(o, 0.1).outer;
+        assert(p.kind != LoopKind::Circle || p.leftOut == 0.0);
+    }
+}
+
 /// Rotated parts through the camera. Hexagons were once taken for circles: a
 /// side parallel to the first chord got a corner in its middle.
 void test_rotated_parts_through_the_camera() {
@@ -953,6 +1002,7 @@ void test_capture_to_step() {
     test_entered_distances_through_the_camera();
     test_example_plate_becomes_an_editable_solid();
     test_real_washer_photo();
+    test_the_middle_of_an_uneven_circle();
     test_shapes_are_told_apart();
     test_rotated_parts_through_the_camera();
     test_small_holes_stay_round();

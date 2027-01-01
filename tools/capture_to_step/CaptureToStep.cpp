@@ -145,6 +145,11 @@ Result convert(const hal::Frame& frame, const Options& options) {
                 sizes +=
                     format("%-7s circle   diameter %.2f mm at (%.2f, %.2f), %s\n", loop->id.c_str(),
                            loop->diameter, loop->centre.x, loop->centre.y, fit.c_str());
+                if (loop->leftOut > 0.0)
+                    sizes += format(
+                        "        through %.0f %% of the edge; the rest strays from it (glint, "
+                        "shadow or a real notch)\n",
+                        100.0 * (1.0 - loop->leftOut));
                 if (!notes[0].empty()) sizes += "        " + notes[0] + "\n";
                 if (loop->rough && !loop->corrected)
                     warn(loop->id +

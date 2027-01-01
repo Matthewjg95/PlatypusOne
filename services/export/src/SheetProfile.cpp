@@ -38,6 +38,14 @@ constexpr double kRoundedRmsPx = 0.6;
 constexpr double kRoundedWorstPx = 2.5;      ///< one place farther off is an unnamed feature
 constexpr double kCleanRoundness = 0.01;     ///< rms / radius of a well-lit circle
 constexpr double kRoughestRoundness = 0.05;  ///< a regular octagon is 0.024, a hexagon 0.043
+/// A circle is fitted without the points that stray more than this from it: a
+/// notch where a glint was, a bump of shadow. Twice the outline's noise.
+constexpr double kStrayPx = 1.5;
+/// Only if this much of the edge is left, and no gap in it is wider: a short
+/// arc says little about where its middle is, and an oval has no such circle.
+constexpr double kLeftRmsPx = 0.5;
+constexpr double kLeastShareLeft = 0.6;
+constexpr double kWidestGap = 140.0 * std::numbers::pi / 180.0;
 
 double cross(const PointMm& o, const PointMm& a, const PointMm& b) {
     return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -268,6 +276,77 @@ Deviation deviation(const Loop& pts, Distance&& of) {
     return d;
 }
 
+struct Circle {
+    PointMm centre;
+    double radius = 0.0;
+    double leftOut = 0.0;  ///< share of the outline
+};
+
+/// The circle most of the outline lies on, with the places that stray left out.
+/// The centroid of the area cannot do that: a notch pulls it to the other side.
+/// Starts with all points and lets go of the worst ones step by step. Nothing
+/// when too little of the edge agrees on one circle.
+std::optional<Circle> circleWithoutStrays(const Loop& pts, Circle c, double mmPerPx) {
+    const double last = kStrayPx * mmPerPx;
+    double reach = 0.0;
+    for (const auto& p : pts)
+        reach = std::max(reach, std::abs(distance(p, c.centre) - c.radius));
+    if (reach <= last) return std::nullopt;  // nothing strays
+    reach *= 2.0;
+    const double start = c.radius;
+    for (int round = 0; round < 60; ++round) {
+        // One Gauss-Newton step for the centre and the radius; a point counts
+        // less the farther it is off and not at all beyond `reach` (Tukey).
+        double m[3][4] = {};
+        for (const auto& p : pts) {
+            const double d = distance(p, c.centre), off = d - c.radius;
+            if (std::abs(off) >= reach || d <= 0.0) continue;
+            const double t = 1.0 - (off / reach) * (off / reach), w = t * t;
+            const double row[4] = {(p.x - c.centre.x) / d, (p.y - c.centre.y) / d, 1.0, off};
+            for (int i = 0; i < 3; ++i)
+                for (int j = 0; j < 4; ++j)
+                    m[i][j] += w * row[i] * row[j];
+        }
+        for (int i = 0; i < 3; ++i) {  // symmetric and positive: no pivoting needed
+            if (!(m[i][i] > 1e-9 * static_cast<double>(pts.size()))) return std::nullopt;
+            for (int k = 0; k < 3; ++k) {
+                if (k == i) continue;
+                const double f = m[k][i] / m[i][i];
+                for (int j = i; j < 4; ++j)
+                    m[k][j] -= f * m[i][j];
+            }
+        }
+        const double dx = m[0][3] / m[0][0], dy = m[1][3] / m[1][1], dr = m[2][3] / m[2][2];
+        c.centre.x += dx;
+        c.centre.y += dy;
+        c.radius += dr;
+        if (!(std::abs(c.radius - start) < 0.2 * start)) return std::nullopt;
+        if (reach <= last && std::hypot(dx, dy, dr) < 1e-9) break;
+        reach = std::max(last, 0.8 * reach);
+    }
+
+    std::vector<double> at;
+    double squares = 0.0;
+    for (const auto& p : pts) {
+        const double off = distance(p, c.centre) - c.radius;
+        if (std::abs(off) >= last) continue;
+        at.push_back(std::atan2(p.y - c.centre.y, p.x - c.centre.x));
+        squares += off * off;
+    }
+    if (static_cast<double>(at.size()) < kLeastShareLeft * static_cast<double>(pts.size()))
+        return std::nullopt;
+    // What is left must be round by itself, or the choice of points made the circle.
+    if (std::sqrt(squares / static_cast<double>(at.size())) > kLeftRmsPx * mmPerPx)
+        return std::nullopt;
+    std::sort(at.begin(), at.end());
+    double gap = at.front() + 2.0 * kPi - at.back();
+    for (std::size_t i = 1; i < at.size(); ++i)
+        gap = std::max(gap, at[i] - at[i - 1]);
+    if (gap > kWidestGap) return std::nullopt;
+    c.leftOut = 1.0 - static_cast<double>(at.size()) / static_cast<double>(pts.size());
+    return c;
+}
+
 double toLoop(const PointMm& p, const Loop& loop) {
     double best = std::numeric_limits<double>::max();
     for (std::size_t i = 0; i < loop.size(); ++i)
@@ -403,6 +482,15 @@ ProfileLoop fitLoop(Loop traced, double mmPerPx, std::string id) {
         out.rmsMm = round.rms;
         out.maxMm = round.max;
         out.rough = round.rms > clean;
+        if (const auto c = circleWithoutStrays(pts, {centre, radius, 0.0}, mmPerPx)) {
+            out.centre = c->centre;
+            out.diameter = 2.0 * c->radius;
+            out.leftOut = c->leftOut;
+            const auto fit = deviation(
+                pts, [&](const PointMm& p) { return distance(p, c->centre) - c->radius; });
+            out.rmsMm = fit.rms;
+            out.maxMm = fit.max;
+        }
         return out;
     }
     out.corners = std::move(traced);
