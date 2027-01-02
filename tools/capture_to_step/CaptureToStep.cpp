@@ -4,6 +4,7 @@
 #include <platypus/hal/testing/SyntheticScene.hpp>
 #include <platypus/vision/RimGlint.hpp>
 #include <platypus/vision/ScoutAnalyzer.hpp>
+#include <platypus/vision/StraightPhoto.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -49,7 +50,7 @@ bool isInwards(const exporter::ProfileLoop& loop, std::size_t i) {
 
 }  // namespace
 
-Result convert(const hal::Frame& frame, const Options& options) {
+Result convert(const hal::Frame& taken, const Options& options) {
     Result result;
     const auto fail = [&](std::string why) {
         result.error = std::move(why);
@@ -58,12 +59,34 @@ Result convert(const hal::Frame& frame, const Options& options) {
     if (!(options.thicknessMm > 0.0) || !std::isfinite(options.thicknessMm))
         return fail("the thickness must be a positive number of millimetres");
 
-    const auto analyzed = vision::analyzeFrame(frame, {options.referenceMm});
+    auto analyzed = vision::analyzeFrame(taken, {options.referenceMm});
     if (!analyzed.ok())
         return fail("the photo cannot be measured: " +
                     std::string(vision::to_string(analyzed.error)));
+    vision::StraightPhoto straight;
+    straight.why = "switched off";
+    if (options.straighten) {
+        straight = vision::straightenPhoto(taken, analyzed.analysis->reference);
+        if (straight.frame) {
+            analyzed = vision::analyzeFrame(*straight.frame, {options.referenceMm});
+            if (!analyzed.ok())
+                return fail("the straightened photo cannot be measured: " +
+                            std::string(vision::to_string(analyzed.error)) +
+                            "; --as-photographed leaves lens and tilt in");
+        }
+    }
+    const auto& frame = straight.frame ? *straight.frame : taken;
     const auto& a = *analyzed.analysis;
     if (a.subject.touchesBorder) return fail("the part runs out of the photo");
+    for (const auto& p : a.subjectOutlinePx.outer) {
+        if (!straight.frame) break;
+        const auto q = straight.toPhoto({p.x, p.y});
+        if (q.x < 0.5 || q.y < 0.5 || q.x > taken.mode().width - 1.5 ||
+            q.y > taken.mode().height - 1.5)
+            return fail("the part runs out of the photo");
+        result.lengthDoubt = std::max(result.lengthDoubt, straight.lengthDoubt({p.x, p.y}));
+    }
+    result.straightened = straight.frame.has_value();
 
     vision::RimRecovery rim{a.subjectOutlinePx};
     if (options.recoverRim)
@@ -79,6 +102,14 @@ Result convert(const hal::Frame& frame, const Options& options) {
             "it, by up to %.2f mm\n",
             100.0 * rim.share, rim.largestShiftPx * a.mmPerPixel);
     const auto warn = [&](const std::string& line) { warnings += "WARNING: " + line + "\n"; };
+    if (straight.frame)
+        sizes += format(
+            "lens and tilt taken out, as the square shows them: lens %.1f %% at the corner of the "
+            "photo, tilt %.0f degrees; what is not known about the lens is %.1f %% of a length "
+            "here\n",
+            100.0 * straight.lens, straight.tiltDeg, 100.0 * result.lengthDoubt);
+    else if (options.straighten)
+        warn("lens and tilt are still in the sizes: " + straight.why);
     const auto surprising = [](double mm, double before) {
         return std::abs(mm - before) > std::max(kSurprisingMm, kSurprisingShare * before);
     };

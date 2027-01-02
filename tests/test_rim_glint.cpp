@@ -154,6 +154,7 @@ Errors measure(const Look& k, const hal::Frame& frame, bool recover) {
     capture::Options options;
     options.thicknessMm = 2.0;
     options.recoverRim = recover;
+    options.straighten = false;  // these photos have no lens; only the rim is asked
     const auto r = capture::convert(frame, options);
     Errors e{9.0, 9.0, r.rimShare};
     if (!r.ok()) return e;
@@ -298,6 +299,7 @@ Middles middles(
         const auto frame = photo(k);
         capture::Options options;
         options.thicknessMm = 2.0;
+        options.straighten = false;  // these photos have no lens; only the rim is asked
         const auto r = capture::convert(frame, options);
         if (!r.ok() || r.profile.outer.kind != LoopKind::Circle || r.profile.holes.size() != 1 ||
             r.profile.holes[0].kind != LoopKind::Circle) {

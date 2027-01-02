@@ -20,6 +20,7 @@ struct Options {
     /// Known sizes to compare with, by dimension id. Never changes the part.
     std::map<std::string, double> truth;
     bool recoverRim = true;  ///< look for the edge beyond a glint (RimGlint.hpp)
+    bool straighten = true;  ///< take out lens and tilt first (StraightPhoto.hpp)
     std::string name = "part";
     std::string source;  ///< named in the STEP file and the report
     std::string timestampUtc = "1970-01-01T00:00:00Z";
@@ -38,12 +39,14 @@ struct Result {
     std::vector<Dimension> distances;  ///< "hole1-hole2", "hole1-outer.side1": where holes are
     std::string step;
     std::string report;         ///< for a person: sizes, fit, warnings, size error
+    bool straightened = false;  ///< lens and tilt were taken out
+    double lengthDoubt = 0.0;   ///< left by the lens at the part, as a share of a length
     double rimShare = 0.0;      ///< part of the outer edge moved beyond a glint
     double worstErrorMm = 0.0;  ///< photo against truth, largest absolute value
     [[nodiscard]] bool ok() const noexcept { return error.empty(); }
 };
 
-[[nodiscard]] Result convert(const hal::Frame& frame, const Options& options);
+[[nodiscard]] Result convert(const hal::Frame& taken, const Options& options);
 
 /// The built-in example: a 34 x 40 mm plate turned by 5 degrees, a 12 mm hole
 /// in the middle and four 4.5 mm holes, drawn beside the 20 mm square. Fills

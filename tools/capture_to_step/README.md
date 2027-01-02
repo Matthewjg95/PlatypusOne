@@ -18,6 +18,7 @@ from above, as for every Scout capture.
 | `--truth outer=19.12` | Prints the size error of the photo. Does not change the part |
 | `--reference-mm MM` | Side of the square, if it is not 20 mm |
 | `--as-traced` | Does not look for the edge beyond a glint (see below) |
+| `--as-photographed` | Leaves lens and tilt in (see below) |
 
 Run it once, read the sizes, measure what matters, run it again with `--set`. The photo's own
 value stays in the report. In CAD, holes are real cylinders and straight sides real planes, so a
@@ -86,8 +87,8 @@ the diameters of the report, so enter those too if they are off.
 - Only round holes and slots have a middle to measure from. Other holes stay where they are, slots
   keep their direction, and along the axis of a slotted part nothing but its middle can be used.
 
-Why this matters: in the one real photo (`scan-0053`) the bore of the washer reads 0.52 mm off the
-middle, more than any size is off. With `--as-traced` it reads 0.19 mm, and an earlier circle fit
+Why this matters: in the one real photo (`scan-0053`) the bore of the washer reads 0.43 mm off the
+middle, more than any size is off. With `--as-traced` it reads 0.11 mm, and an earlier circle fit
 of the same photo gave 0.15 mm (`RUN_RECORD.md` there). So most of it comes from moving the edge out
 beyond the glint (below), which happens on one quarter only. Nobody measured how central the real bore
 is, so which of them is right is open: for the washer, enter `hole1-outer`. Checked on worked-out
@@ -125,10 +126,48 @@ Repeat with `PLATYPUS_RIM_CASES=40 ./platypus_tests`, other parts with `PLATYPUS
 | Example plate, 34 x 40 mm, five holes | 0.01 mm | drawn, not photographed |
 | 128 slots as holes and 128 slotted outlines, 3 to 14 mm wide, any angle | 0.06 mm (width, length) | drawn |
 | 124 rounded plates, radius 1 mm or more | 0.26 mm (side or radius) | drawn |
-| Steel washer, `scan-0053`: outer 19.12 mm, bore 8.71 mm | **0.32 mm** (outer), 0.06 mm (bore) | one real photo, calipers |
+| Steel washer, `scan-0053`: outer 19.12 mm, bore 8.71 mm | **0.28 mm** (outer), 0.03 mm (bore) | one real photo, calipers |
 
 The washer still reads small, and the part's height above the paper is not corrected. Until more
 photos exist, use `--set` for every size that has to fit.
+
+## Lens and tilt
+
+One scale from the area of the square is only right at the square. The lens bends the picture, and
+a tilted camera squashes it. The sides of the square are straight in reality, so their bow in the
+photo gives the lens (one number), and the straightened sides give the tilt. The photo is drawn
+again without both, and everything else works on that picture (`services/vision`,
+`StraightPhoto.hpp`). The report names lens, tilt, and what the doubt about the lens means for a
+length at the part. If the square says too little, nothing is corrected and a warning says so.
+
+Drawn photos, 60 each: a camera tilted by 0 to 10 degrees, a lens of -10 to +15 % at the corner,
+0.13 mm per px, ring or plate anywhere beside the square. Worst size of each part, in % of it:
+
+| Drawn photo | rms | Worst | Shape lost |
+|---|---|---|---|
+| Nothing to correct | 0.11 -> 0.29 % | 0.24 -> 0.58 % | 0 |
+| Tilt | 3.40 -> 0.38 % | 8.8 -> 1.4 % | 0 |
+| Lens | 2.83 -> 0.50 % | 5.8 -> 2.3 % | 3 -> 0 |
+| Lens and tilt | 4.30 -> 0.40 % | 10.4 -> 1.1 % | 5 -> 0 |
+| The same, middle of the lens 12 px off the picture's | 4.00 -> 0.54 % | 9.0 -> 1.2 % | 3 -> 0 |
+| The same, a lens that needs two numbers | 4.28 -> 0.72 % | 8.8 -> 2.2 % | 1 -> 0 |
+| The same, grey part instead of black | 4.58 -> 0.89 % | 11.0 -> 1.8 % | 7 -> 0 |
+
+Left: `--as-photographed`, right: as it is now. The first line is the price when there is nothing to
+correct. The stated doubt covers the error in 57 to 60 of 60 in the first four lines, but only 51 to
+53 where the lens is not what was assumed, and 37 for grey parts: it speaks about the lens alone.
+Grey parts are worse because one brightness limit for the black square and a grey part cuts the
+part's edge in another place; that is not corrected. Repeat with
+`PLATYPUS_LENS_CASES=60 ./platypus_tests`.
+
+**The real washer:** lens 10.9 % (mesh2cad's own fit of this photo: 11 %), tilt 6 degrees, and the
+sides of the square stray by 0.13 instead of 0.37 px. Outer diameter 0.32 -> 0.28 mm too small, bore
+0.06 -> 0.03 mm, bore off the middle 0.52 -> 0.43 mm. The first version of the edge search gave 0.23
+and 0.01 mm there, but was worse on the drawn photos, so it was not kept. One photo, no proof.
+
+Not corrected: the part's upper face lies nearer to the camera than the paper and reads too large by
+thickness / camera distance; a print that is not square or not flat. The photo must not be cropped,
+because the lens is taken to be centred in it. Scout's own screen still measures as photographed.
 
 ## Glints on the rim
 
@@ -149,7 +188,7 @@ slot). The limits were set on other drawn parts than these.
 | Dust or a hair 2 to 8 px beside the part | 0.05 mm, unchanged | 0 |
 
 Left: as traced, right: with the line looked for. Both with the circle fit above; without it they
-were 0.19 -> 0.07, 0.12 -> 0.04 and 0.10 -> 0.08 mm. Repeat with `PLATYPUS_RIM_CASES=40 ./platypus_tests`.
+were 0.19 -> 0.07, 0.12 -> 0.04 and 0.10 -> 0.08 mm. All with `--as-photographed`; no lens is drawn. Repeat with `PLATYPUS_RIM_CASES=40 ./platypus_tests`.
 
 What it does not do:
 

@@ -24,6 +24,7 @@ add_executable(platypus_tests
     test_session.cpp
     test_settings_store.cpp
     test_shell.cpp
+    test_straight_photo.cpp
     test_tof.cpp
     test_viewer.cpp)
 

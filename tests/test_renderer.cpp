@@ -128,6 +128,7 @@ void test_applets();
 void test_bayer();
 void test_capture_to_step();
 void test_rim_glint();
+void test_straight_photo();
 void test_event_queue();
 void test_export();
 void test_fastener_classifier();
@@ -159,6 +160,7 @@ int main() {
     test_bayer();
     test_capture_to_step();
     test_rim_glint();
+    test_straight_photo();
     test_event_queue();
     test_export();
     test_fastener_classifier();
