@@ -39,6 +39,7 @@ add_subdirectory(services/vision)
 add_subdirectory(services/ai)
 add_subdirectory(services/appfw)
 add_subdirectory(services/shell)
+add_subdirectory(services/viewer)
 
 # App *libraries* build unconditionally (tests and tools link them); the
 # guard only gates app executables like the launcher.
@@ -51,6 +52,7 @@ endif()
 add_subdirectory(tools/engineering_scout_capture)
 add_subdirectory(tools/scout_validation)
 add_subdirectory(tools/scout_measure)
+add_subdirectory(tools/capture_to_step)
 add_subdirectory(tools/ui_preview)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_subdirectory(tools/display_probe)

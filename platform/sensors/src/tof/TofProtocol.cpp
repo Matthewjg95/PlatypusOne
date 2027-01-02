@@ -225,6 +225,87 @@ std::int32_t zoneIndexAt(std::int32_t row, std::int32_t col, std::int32_t side,
 
 namespace platypus::hal::tof {
 
+namespace {
+
+PartState partState(const Record& heartbeat, std::string_view key) {
+    const auto v = fieldValue(heartbeat, key);
+    if (!v) return PartState::Unknown;
+    return *v == "ok" ? PartState::Ok : PartState::Off;
+}
+
+void applyEvent(TofSnapshot& s, const Record& rec) {
+    if (rec.code == "TRIGGER") {
+        s.triggerPart = PartState::Ok;
+        const auto edge = fieldValue(rec, "edge");
+        if (edge == "press") {
+            ++s.triggerPresses;
+            s.triggerDown = true;
+        } else if (edge == "release") {
+            s.triggerDown = false;
+        }
+        return;
+    }
+    s.lastLevel = rec.level;
+    s.lastEvent = rec.code;
+    if (rec.level == 'E') s.lastError = rec.code;
+    if (rec.code == "TRIGGER_OK") {
+        s.triggerPart = PartState::Ok;
+    } else if (rec.code == "TRIGGER_FAIL" || rec.code == "TRIGGER_LOST") {
+        s.triggerPart = PartState::Off;
+        s.triggerDown = false;  // its release can no longer arrive
+    } else if (rec.code == "IMU_OK") {
+        s.imuPart = PartState::Ok;
+    } else if (rec.code == "IMU_FAIL" || rec.code == "IMU_LOST") {
+        s.imuPart = PartState::Off;
+    }
+}
+
+}  // namespace
+
+void beginConnection(TofSnapshot& s, std::chrono::steady_clock::time_point now) {
+    s.connected = true;
+    s.lineArrived = now;
+    s.lastError.clear();
+    s.triggerDown = false;
+    s.heartbeat = false;
+    s.sketchState.clear();
+    s.tofError.clear();
+    s.triggerPart = s.imuPart = PartState::Unknown;
+}
+
+void applyLine(TofSnapshot& s, std::string_view line, std::chrono::steady_clock::time_point now) {
+    auto rec = parseLine(line);
+    if (!rec) {
+        ++s.rejects;
+        return;
+    }
+    s.lineArrived = now;
+    if (rec->type == RecordType::Frame) {
+        if (s.frame && rec->frame->mcuUsReady > s.frame->mcuUsReady) {
+            const double dt = static_cast<double>(rec->frame->mcuUsReady - s.frame->mcuUsReady);
+            const double hz = 1e6 / dt;
+            s.hz = s.hz > 0 ? 0.8 * s.hz + 0.2 * hz : hz;
+        }
+        s.frame = std::move(rec->frame);
+        s.frameArrived = now;
+        ++s.frames;
+    } else if (rec->type == RecordType::Imu) {
+        s.imu = rec->imu;
+        s.imuArrived = now;
+        s.imuPart = PartState::Ok;
+    } else if (rec->type == RecordType::Heartbeat) {
+        s.heartbeat = true;
+        s.sketchState = std::string(fieldValue(*rec, "state").value_or(""));
+        const auto error = fieldValue(*rec, "last_error").value_or("none");
+        s.tofError = error == "none" ? std::string{} : std::string(error);
+        s.triggerPart = partState(*rec, "trigger");
+        s.imuPart = partState(*rec, "imu");
+        if (s.triggerPart != PartState::Ok) s.triggerDown = false;
+    } else if (rec->type == RecordType::Event) {
+        applyEvent(s, *rec);
+    }
+}
+
 FakeTofSource::FakeTofSource() {
     frame_.side = 8;
     frame_.seq = 1898;
@@ -250,6 +331,11 @@ TofSnapshot FakeTofSource::snapshot() const {
     s.hz = 5.0;
     s.frames = 1;
     s.triggerPresses = presses_;
+    s.lineArrived = s.frameArrived;
+    s.heartbeat = true;
+    s.sketchState = "RANGING";
+    s.triggerPart = PartState::Ok;
+    s.imuPart = imu_ ? PartState::Ok : PartState::Off;
     if (imu_) {
         s.imu = imu_;
         s.imuArrived = s.frameArrived;

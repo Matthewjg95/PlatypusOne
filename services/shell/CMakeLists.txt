@@ -11,6 +11,7 @@ target_include_directories(platypus_shell PUBLIC
 
 target_link_libraries(platypus_shell PUBLIC
     platypus::appfw
-    platypus::renderer)
+    platypus::renderer
+    platypus::tof)
 
 platypus_set_warnings(platypus_shell)

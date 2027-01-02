@@ -60,6 +60,7 @@ export PATH="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Comm
 | Run all tests | `./build/tests/Debug/platypus_tests.exe` |
 | Validation battery + report | `./build/tools/scout_validation/Debug/scout_validation.exe docs/contest/VALIDATION_REPORT.md` |
 | Re-analyze a board capture with this build | `./build/tools/ui_preview/Debug/ui_preview.exe --analyze-yuyv scan-0048/source.yuyv` |
+| Turn a board capture into an editable STEP file ([README](../tools/capture_to_step/README.md)) | `./build/tools/capture_to_step/Debug/capture_to_step.exe scan-0053 --thickness 1.6 --out washer.step` |
 | Render the kiosk's session screens (no board) | `./build/tools/ui_preview/Debug/ui_preview.exe --kiosk-session-demo OUTDIR` |
 | Format C++ (CI pins clang-format 18.1.8, installed with `pip install clang-format==18.1.8`) | `clang-format -i <files>` |
 

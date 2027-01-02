@@ -126,6 +126,9 @@ void test_renderer_geometry() {
 void test_app_registry();
 void test_applets();
 void test_bayer();
+void test_capture_to_step();
+void test_rim_glint();
+void test_straight_photo();
 void test_event_queue();
 void test_export();
 void test_fastener_classifier();
@@ -144,6 +147,7 @@ void test_session();
 void test_settings_store();
 void test_shell();
 void test_tof();
+void test_viewer();
 
 int main() {
 #ifdef _MSC_VER
@@ -154,6 +158,9 @@ int main() {
     test_app_registry();
     test_applets();
     test_bayer();
+    test_capture_to_step();
+    test_rim_glint();
+    test_straight_photo();
     test_event_queue();
     test_export();
     test_fastener_classifier();
@@ -174,6 +181,7 @@ int main() {
     test_settings_store();
     test_shell();
     test_tof();
+    test_viewer();
     std::puts("All tests passed.");
     return 0;
 }

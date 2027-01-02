@@ -6,6 +6,7 @@
 //   ui_preview --kiosk-session-demo OUTDIR
 //   ui_preview --kiosk-depth-demo OUTDIR
 //   ui_preview --shell-demo OUTDIR
+//   ui_preview --viewer-demo MODELS_DIR OUTDIR   (the 3D viewer on real STL files)
 //   ui_preview --analyze CAPTURE_DIR | source.ppm | raw.json
 //   ui_preview --analyze-yuyv SOURCE.yuyv   (re-run a board capture on the host)
 //
@@ -17,6 +18,7 @@
 // --kiosk-session-demo scripts a whole Scout session through the kiosk's own
 // screens and the real capture, analyzer, session and export code, writing
 // one PPM per screen plus the session folder with its CAD artifacts.
+#include "CaptureFile.hpp"
 #include "KioskApplets.hpp"
 #include "KioskCore.hpp"
 
@@ -29,8 +31,10 @@
 #include <platypus/renderer/Renderer.hpp>
 #include <platypus/shell/Applets.hpp>
 #include <platypus/shell/Shell.hpp>
+#include <platypus/viewer/ViewerApplet.hpp>
 #include <platypus/vision/ScoutAnalyzer.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -380,31 +384,33 @@ int renderShellDemo(const std::string& outDir) {
     hal::tof::FakeTofSource tof;
     const auto camW = kiosk::SceneCamera::kMode.width, camH = kiosk::SceneCamera::kMode.height;
     appfw::AppRegistry registry;
-    shell::registerStandardApplets(registry,
-                                   {{shell::ids::kScout,
-                                     [&]() -> std::unique_ptr<appfw::IApp> {
-                                         kiosk::ScoutDeps d;
-                                         d.camera = &camera;
-                                         d.camW = camW;
-                                         d.camH = camH;
-                                         d.captures = &captures;
-                                         d.sessions = &sessions;
-                                         d.spec = vision::CalibrationSpec{20.0};
-                                         d.device = "synthetic";
-                                         d.tof = &tof;
-                                         return std::make_unique<kiosk::ScoutApplet>(std::move(d));
-                                     }},
-                                    {shell::ids::kDepth, [&]() -> std::unique_ptr<appfw::IApp> {
-                                         kiosk::DepthDeps d;
-                                         d.camera = &camera;
-                                         d.camW = camW;
-                                         d.camH = camH;
-                                         d.tof = &tof;
-                                         d.captures = &captures;
-                                         d.spec = vision::CalibrationSpec{20.0};
-                                         d.device = "synthetic";
-                                         return std::make_unique<kiosk::DepthApplet>(std::move(d));
-                                     }}});
+    shell::registerStandardApplets(
+        registry, {{shell::ids::kScout,
+                    [&]() -> std::unique_ptr<appfw::IApp> {
+                        kiosk::ScoutDeps d;
+                        d.camera = &camera;
+                        d.camW = camW;
+                        d.camH = camH;
+                        d.captures = &captures;
+                        d.sessions = &sessions;
+                        d.spec = vision::CalibrationSpec{20.0};
+                        d.device = "synthetic";
+                        d.tof = &tof;
+                        return std::make_unique<kiosk::ScoutApplet>(std::move(d));
+                    }},
+                   {shell::ids::kDepth,
+                    [&]() -> std::unique_ptr<appfw::IApp> {
+                        kiosk::DepthDeps d;
+                        d.camera = &camera;
+                        d.camW = camW;
+                        d.camH = camH;
+                        d.tof = &tof;
+                        d.captures = &captures;
+                        d.spec = vision::CalibrationSpec{20.0};
+                        d.device = "synthetic";
+                        return std::make_unique<kiosk::DepthApplet>(std::move(d));
+                    }},
+                   {shell::ids::kSystem, [&] { return shell::makeSystemApplet(&tof); }}});
     shell::Shell sh(registry, appfw::AppContext{board, r, projects, {}});
     const auto shot = [&](const std::string& name) {
         return writePpm((fs::path(outDir) / name).string(), *display);
@@ -427,9 +433,14 @@ int renderShellDemo(const std::string& outDir) {
     sh.open(shell::ids::kRoomScan);
     sh.frame(16ms);
     ok = ok && shot("05-preview-applet.ppm");
+    hal::tof::ImuSample tilted;  // SYNTHETIC, like everything on this stream
+    tilted.accMg = {-500, 0, 866};
+    tof.setImu(tilted);
     sh.open(shell::ids::kSystem);
+    tof.pressTrigger();
     sh.frame(16ms);
     ok = ok && shot("06-system.ppm");
+    tof.setImu(std::nullopt);
     sh.open(shell::ids::kScout);
     sh.frame(16ms);
     ok = ok && shot("07-scout.ppm");
@@ -465,6 +476,42 @@ int renderShellDemo(const std::string& outDir) {
     return 0;
 }
 
+/// The 3D viewer in the shell, one picture per model and view, with the time
+/// each full-size drawing took on this computer.
+int renderViewerDemo(const std::string& models, const std::string& outDir) {
+    namespace fs = std::filesystem;
+    using namespace std::chrono_literals;
+    std::error_code ec;
+    fs::create_directories(outDir, ec);
+    auto display = std::make_shared<MemoryDisplay>(std::uint16_t{800}, std::uint16_t{480});
+    renderer::Renderer r(display);
+    shell::MinimalBoard board(display);
+    filesystem::ProjectStore projects(nullptr);
+    appfw::AppRegistry registry;
+    shell::registerStandardApplets(
+        registry, {{shell::ids::kViewer3d, [&]() -> std::unique_ptr<appfw::IApp> {
+                        return std::make_unique<viewer::ViewerApplet>(viewer::ViewerDeps{models});
+                    }}});
+    shell::Shell sh(registry, appfw::AppContext{board, r, projects, {}});
+    sh.skipSplash();
+    sh.open(shell::ids::kViewer3d);
+    const std::size_t count = std::max<std::size_t>(1, viewer::findModels(models).size());
+    for (std::size_t m = 0; m < count; ++m) {
+        for (int view = 0; view < 4; ++view) {
+            const auto start = std::chrono::steady_clock::now();
+            sh.frame(16ms);
+            const std::chrono::duration<double, std::milli> took =
+                std::chrono::steady_clock::now() - start;
+            const auto name = "model" + std::to_string(m + 1) + "-view" + std::to_string(view + 1);
+            if (!writePpm((fs::path(outDir) / (name + ".ppm")).string(), *display)) return 1;
+            std::printf("%s: %.1f ms\n", name.c_str(), took.count());
+            sh.onButton({2, true});  // board button B: the next standard view
+        }
+        sh.onButton({1, true});  // board button A: the next model
+    }
+    return 0;
+}
+
 /// Re-analyze a frame the board saved (640x480 YUYV source.yuyv) with this
 /// build's analyzer + classifier and print the record: lets a change be
 /// checked against real bench captures without the board.
@@ -496,75 +543,6 @@ int analyzeYuyv(const std::string& path) {
     return 0;
 }
 
-/// A binary PPM (P6, maxval 255) as an RGB888 frame; nullopt if unreadable.
-std::optional<hal::Frame> loadPpm(const std::filesystem::path& path) {
-    std::ifstream in(path, std::ios::binary);
-    std::string magic;
-    in >> magic;
-    if (magic != "P6") return std::nullopt;
-    const auto token = [&]() -> long {
-        while (in >> std::ws && in.peek() == '#')
-            in.ignore(1 << 16, '\n');
-        long v = -1;
-        in >> v;
-        return v;
-    };
-    const long w = token(), h = token(), maxval = token();
-    if (w <= 0 || h <= 0 || maxval != 255) return std::nullopt;
-    in.get();  // the single whitespace before the pixels
-    auto bytes = std::make_shared<std::vector<std::byte>>(static_cast<std::size_t>(w * h * 3));
-    if (!in.read(reinterpret_cast<char*>(bytes->data()),
-                 static_cast<std::streamsize>(bytes->size())))
-        return std::nullopt;
-    return hal::Frame({static_cast<std::uint16_t>(w), static_cast<std::uint16_t>(h),
-                       hal::PixelFormat::RGB888, 0.0f},
-                      bytes, std::chrono::steady_clock::time_point{});
-}
-
-/// Number after "key": in a flat JSON object (raw.json is written by the
-/// kiosk with a fixed shape); NaN when absent.
-double jsonNumber(const std::string& json, const std::string& key, std::size_t index = 0) {
-    auto at = json.find("\"" + key + "\":");
-    if (at == std::string::npos) return std::nan("");
-    at += key.size() + 3;
-    if (json[at] == '[') {
-        ++at;
-        for (std::size_t i = 0; i < index; ++i)
-            at = json.find(',', at) + 1;
-    }
-    return std::strtod(json.c_str() + at, nullptr);
-}
-
-/// The raw frame a CSI capture kept, decoded the way the kiosk does (2x2
-/// binning, the white balance recorded with it, gamma).
-std::optional<hal::Frame> loadRaw(const std::filesystem::path& metaPath) {
-    std::ifstream metaIn(metaPath);
-    const std::string meta((std::istreambuf_iterator<char>(metaIn)), {});
-    const auto w = static_cast<std::uint32_t>(jsonNumber(meta, "width"));
-    const auto h = static_cast<std::uint32_t>(jsonNumber(meta, "height"));
-    const auto bpl = static_cast<std::uint32_t>(jsonNumber(meta, "bytes_per_line"));
-    std::ifstream rawIn(metaPath.parent_path() / "raw.raw10", std::ios::binary);
-    std::vector<std::byte> packed(static_cast<std::size_t>(bpl) * h);
-    if (w == 0 || h == 0 ||
-        !rawIn.read(reinterpret_cast<char*>(packed.data()),
-                    static_cast<std::streamsize>(packed.size())))
-        return std::nullopt;
-    const auto raw = hal::bayer::unpackRaw10(packed, {w, h, bpl});
-    if (raw.empty()) return std::nullopt;
-    hal::bayer::RgbParams p;
-    p.blackLevel = static_cast<std::uint16_t>(jsonNumber(meta, "black_level"));
-    for (std::size_t c = 0; c < 3; ++c) {
-        const double g = jsonNumber(meta, "white_balance_gains", c);
-        p.gains[c] = std::isnan(g) ? 1.0f : static_cast<float>(g);
-    }
-    auto rgb = std::make_shared<std::vector<std::byte>>();
-    for (const auto v : hal::bayer::binnedRgb(raw, w, h, p, nullptr))
-        rgb->push_back(static_cast<std::byte>(v));
-    return hal::Frame({static_cast<std::uint16_t>(w / 2), static_cast<std::uint16_t>(h / 2),
-                       hal::PixelFormat::RGB888, 0.0f},
-                      rgb, std::chrono::steady_clock::time_point{});
-}
-
 /// Re-runs a saved capture through this build's inspection: a capture
 /// directory (prefers raw.json, else source.ppm), a source.ppm, or a raw.json.
 int analyzeCapture(const std::string& pathArg) {
@@ -573,7 +551,7 @@ int analyzeCapture(const std::string& pathArg) {
     if (fs::is_directory(path))
         path = fs::exists(path / "raw.json") ? path / "raw.json" : path / "source.ppm";
     const bool isRaw = path.extension() == ".json";
-    const auto frame = isRaw ? loadRaw(path) : loadPpm(path);
+    const auto frame = isRaw ? capture::loadRaw(path) : capture::loadPpm(path);
     if (!frame) {
         std::fprintf(stderr, "error: cannot read %s as a PPM or a raw capture\n",
                      path.string().c_str());
@@ -608,6 +586,7 @@ int main(int argc, char** argv) {
         return renderKioskSessionDemo(args[1]);
     if (args.size() == 2 && args[0] == "--kiosk-depth-demo") return renderKioskDepthDemo(args[1]);
     if (args.size() == 2 && args[0] == "--shell-demo") return renderShellDemo(args[1]);
+    if (args.size() == 3 && args[0] == "--viewer-demo") return renderViewerDemo(args[1], args[2]);
     if (args.size() == 2 && args[0] == "--analyze-yuyv") return analyzeYuyv(args[1]);
     if (args.size() == 2 && args[0] == "--analyze") return analyzeCapture(args[1]);
     std::fprintf(stderr,
@@ -617,6 +596,7 @@ int main(int argc, char** argv) {
                  "       ui_preview --kiosk-session-demo OUTDIR\n"
                  "       ui_preview --kiosk-depth-demo OUTDIR\n"
                  "       ui_preview --shell-demo OUTDIR\n"
+                 "       ui_preview --viewer-demo MODELS_DIR OUTDIR\n"
                  "       ui_preview --analyze-yuyv SOURCE.yuyv\n"
                  "       ui_preview --analyze CAPTURE_DIR | source.ppm | raw.json\n");
     return 2;

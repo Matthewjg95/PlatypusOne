@@ -44,38 +44,9 @@ TofMonitorClient::Snapshot TofMonitorClient::snapshot() const {
 }
 
 void TofMonitorClient::handle(const std::string& line) {
-    const auto rec = parseLine(line);
+    const auto now = std::chrono::steady_clock::now();
     std::lock_guard lock(mutex_);
-    if (!rec) {
-        ++state_.rejects;
-        return;
-    }
-    if (rec->type == RecordType::Frame) {
-        if (state_.frame && rec->frame->mcuUsReady > state_.frame->mcuUsReady) {
-            const double dt =
-                static_cast<double>(rec->frame->mcuUsReady - state_.frame->mcuUsReady);
-            const double hz = 1e6 / dt;
-            state_.hz = state_.hz > 0 ? 0.8 * state_.hz + 0.2 * hz : hz;
-        }
-        state_.frame = std::move(rec->frame);
-        state_.frameArrived = std::chrono::steady_clock::now();
-        ++state_.frames;
-    } else if (rec->type == RecordType::Imu) {
-        state_.imu = rec->imu;
-        state_.imuArrived = std::chrono::steady_clock::now();
-    } else if (rec->type == RecordType::Event && rec->code == "TRIGGER") {
-        const auto edge = fieldValue(*rec, "edge");
-        if (edge == "press") {
-            ++state_.triggerPresses;
-            state_.triggerDown = true;
-        } else if (edge == "release") {
-            state_.triggerDown = false;
-        }
-    } else if (rec->type == RecordType::Event) {
-        state_.lastLevel = rec->level;
-        state_.lastEvent = rec->code;
-        if (rec->level == 'E') state_.lastError = rec->code;
-    }
+    applyLine(state_, line, now);
 }
 
 void TofMonitorClient::run() {
@@ -99,8 +70,7 @@ void TofMonitorClient::run() {
         }
         {
             std::lock_guard lock(mutex_);
-            state_.connected = true;
-            state_.lastError.clear();
+            beginConnection(state_, std::chrono::steady_clock::now());
         }
         // START brings an idle or failed sensor up; it is ignored while
         // ranging. A fresh sketch starts bring-up on the connection itself.

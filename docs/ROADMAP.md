@@ -124,6 +124,10 @@ experiment and assembly review justify integration.
 
 - [ ] `services/vision` — C++ image ops core; Python prototyping sandbox
 - [ ] `apps/measurement` — sensor-driven measurement with unit management
+- [x] `services/viewer` — STL viewer applet in the device shell (#51): software only, not run on
+      the board yet
+- [x] SYSTEM card — ToF, IMU and trigger live from the sensor stream while it is open (#51):
+      software only, not run on the board yet; battery has no gauge (#50)
 - Parked until after Dec 20 (placeholder READMEs removed 2026-11-22, see
   [ARCHIVE.md](../ARCHIVE.md)): ShadowScan structured-shadow 3D capture, a
   mesh/point-cloud viewer, a generic live-sensor inspection dashboard, and

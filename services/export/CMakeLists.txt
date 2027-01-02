@@ -1,7 +1,12 @@
-# CAD and image handoff: outline -> Outline Forge JSON / DXF, image -> PNG.
+# CAD and image handoff: outline -> Outline Forge JSON / DXF / STEP, image -> PNG.
 # Depends only on the shared geometry types (layering rule).
 add_library(platypus_export STATIC
     src/OutlineExport.cpp
+    src/PositionEdit.cpp
+    src/RoundedFit.cpp
+    src/SheetProfile.cpp
+    src/SizeEdit.cpp
+    src/StepExport.cpp
     src/Png.cpp)
 add_library(platypus::export ALIAS platypus_export)
 target_include_directories(platypus_export PUBLIC

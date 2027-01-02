@@ -167,11 +167,10 @@ struct TofAtCapture {
 };
 
 /// Frames older than this are recorded but flagged stale.
-inline constexpr std::chrono::milliseconds kTofStaleAfter{1500};
-/// IMU samples arrive at 10 Hz; older than this is not the capture's moment.
-inline constexpr std::chrono::milliseconds kImuStaleAfter{500};
-/// |a| further than this from 1 g: the device was moving, tilt is unreliable.
-inline constexpr double kImuStillToleranceMg = 100.0;
+inline constexpr std::chrono::milliseconds kTofStaleAfter = hal::tof::kFrameStaleAfter;
+// The same limits the SYSTEM screen uses.
+using hal::tof::kImuStaleAfter;
+using hal::tof::kImuStillToleranceMg;
 
 /// New trigger presses on a ToF source since the last call (the trigger rides
 /// on the ToF stream, so an applet holding the ToF also holds the trigger).

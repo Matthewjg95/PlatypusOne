@@ -1,6 +1,8 @@
 add_library(platypus_vision STATIC
     src/Outline.cpp
-    src/ScoutAnalyzer.cpp)
+    src/RimGlint.cpp
+    src/ScoutAnalyzer.cpp
+    src/StraightPhoto.cpp)
 add_library(platypus::vision ALIAS platypus_vision)
 
 target_include_directories(platypus_vision PUBLIC

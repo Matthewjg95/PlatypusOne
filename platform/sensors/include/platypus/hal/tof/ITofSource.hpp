@@ -15,8 +15,23 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace platypus::hal::tof {
+
+/// Frames arrive at about 5 Hz; older than this is not a live picture.
+inline constexpr std::chrono::milliseconds kFrameStaleAfter{1500};
+/// IMU samples arrive at 10 Hz; older than this is not the capture's moment.
+inline constexpr std::chrono::milliseconds kImuStaleAfter{500};
+/// |a| further than this from 1 g: the device was moving, tilt is unreliable.
+inline constexpr double kImuStillToleranceMg = 100.0;
+/// The sketch sends a heartbeat every 5 s, so this long without any line means
+/// it is stuck (a blocked Qwiic bus can hold it for a minute) or the link is dead.
+inline constexpr std::chrono::milliseconds kSilentAfter{12000};
+
+/// What the sketch's heartbeat and bring-up events say about a part on the bus.
+/// Unknown covers both "no heartbeat yet" and a sketch too old to report it.
+enum class PartState { Unknown, Ok, Off };
 
 struct TofSnapshot {
     bool connected = false;
@@ -33,7 +48,22 @@ struct TofSnapshot {
     bool triggerDown = false;
     std::optional<ImuSample> imu;  ///< newest IMU record
     std::chrono::steady_clock::time_point imuArrived{};
+    // What the sketch reports about itself on this connection:
+    std::chrono::steady_clock::time_point lineArrived{};  ///< newest good line, or the connect
+    bool heartbeat = false;                               ///< a heartbeat arrived
+    std::string sketchState;                              ///< e.g. RANGING, ERROR
+    std::string tofError;                                 ///< the ToF's last error, empty for none
+    PartState triggerPart = PartState::Unknown;  ///< the button board, not the switch on it
+    PartState imuPart = PartState::Unknown;
 };
+
+/// Forgets what only the previous connection knew; counters and the newest
+/// samples stay (their arrival times say how old they are).
+void beginConnection(TofSnapshot& s, std::chrono::steady_clock::time_point now);
+
+/// Applies one received line. Portable, so host tests run the same bookkeeping
+/// the device client does.
+void applyLine(TofSnapshot& s, std::string_view line, std::chrono::steady_clock::time_point now);
 
 class ITofSource {
    public:
